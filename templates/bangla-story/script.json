@@ -1,0 +1,40 @@
+{
+  "title": "[বাংলা শিরোনাম: অবিশ্বাস্য সংখ্যা সহ]",
+  "slug": "bn-story-[topic]",
+  "lang": "bn",
+  "style": "toon",
+  "music": "curious",
+  "music_volume": 0.22,
+  "sfx_volume": 0.4,
+  "captions": true,
+  "brand": { "name": "[PLACEHOLDER: brand, or delete for story-only]", "colors": ["#[brand hex]"] },
+  "scenes": [
+    { "id": "01_hook", "module": "scenes/01_hook.js", "narration": [
+      "[এক লাইনের অবিশ্বাস্য হুক: একটা নির্দিষ্ট সংখ্যা বা সবচেয়ে নাটকীয় মুহূর্ত]"
+    ]},
+    { "id": "02_problem", "module": "scenes/02_problem.js", "narration": [
+      "[চরিত্রের নাম, জায়গা, সময়]",
+      "[সমস্যাটা কী, চোখে দেখা যায় এমনভাবে]",
+      "[টাকায় ক্ষতির হিসাব, সংখ্যা কথায় লিখুন]"
+    ]},
+    { "id": "03_turn", "module": "scenes/03_turn.js", "narration": [
+      "[দ্বিতীয় চরিত্র নতুন বুদ্ধি নিয়ে আসে]"
+    ]},
+    { "id": "04_solution", "module": "scenes/04_solution.js", "narration": [
+      "[রহস্য এক]",
+      "[রহস্য দুই]",
+      "[রহস্য তিন: ঐচ্ছিক]"
+    ]},
+    { "id": "05_payoff", "module": "scenes/05_payoff.js", "narration": [
+      "[পরিবর্তনের পরের জীবন, বদলে যাওয়া সংখ্যা]"
+    ]},
+    { "id": "06_offer", "module": "scenes/06_offer.js", "narration": [
+      "[আপনার দোকানেও কি এমন হয়?]",
+      "[কোম্পানি যা করে: সর্বোচ্চ তিনটি পয়েন্ট, শুধু আসল তথ্য]",
+      "[একটাই পরবর্তী ধাপ: ইনবক্স / হোয়াটসঅ্যাপ / কল]"
+    ]},
+    { "id": "07_question", "module": "scenes/07_question.js", "narration": [
+      "[আপনি হলে কী করতেন? কমেন্টে লিখুন।]"
+    ]}
+  ]
+}

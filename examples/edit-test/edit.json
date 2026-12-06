@@ -1,0 +1,11 @@
+{ "output": "projects/edit-test/out/cut.mp4", "fps": 30, "size": [1920, 1080],
+  "clips": [
+    {"src": "#050914", "dur": 0.5},
+    {"src": "projects/saas-demo/footage/orders.mp4", "in": 0.5, "out": 6.5, "fade_in": 0.3, "zoom": {"x": 0.85, "y": 0.08, "scale": 1.6, "from": 2.0, "to": 3.2}},
+    {"src": "projects/message-journey/build/scenes/05_light.mp4", "in": 0, "out": 4, "speed": 1.25}
+  ],
+  "transitions": "fade:0.4",
+  "voice": "projects/saas-demo/build/audio/01_orders.wav",
+  "music": "uplifting", "music_volume": 0.25,
+  "captions": "auto", "color": "clean",
+  "exports": ["9x16"] }

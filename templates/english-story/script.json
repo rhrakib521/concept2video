@@ -1,0 +1,23 @@
+{
+  "title": "[Title: the counter-intuitive question]",
+  "slug": "en-story-[topic]",
+  "style": "toon",
+  "voice": "eleven:nPczCjzI2devNBz1zQrb",
+  "music": "curious",
+  "music_volume": 0.22,
+  "sfx_volume": 0.3,
+  "sentence_gap": 0.3,
+  "captions": true,
+  "brand": { "name": "[PLACEHOLDER: brand, or delete if no offer]", "colors": ["#[brand hex]"] },
+  "sources": ["[Every number on screen: publisher, title, year, URL]"],
+  "scenes": [
+    { "id": "01_hook", "module": "scenes/01_hook.js", "narration": ["[The surprising fact or decision, stated plainly]"] },
+    { "id": "02_context", "module": "scenes/02_context.js", "narration": ["[Who, where, when]", "[Why it matters to the viewer]"] },
+    { "id": "03_tension", "module": "scenes/03_tension.js", "narration": ["[What everyone assumed]", "[The bet or the problem]", "[What it cost, with a number]"] },
+    { "id": "04_insight", "module": "scenes/04_insight.js", "narration": ["[Step one of the mechanism]", "[Step two]", "[Step three, optional]"] },
+    { "id": "05_proof", "module": "scenes/05_proof.js", "style": "3d", "narration": ["[The result in numbers, sourced]"] },
+    { "id": "06_takeaway", "module": "scenes/06_takeaway.js", "narration": ["[The lesson in one repeatable line]"] },
+    { "id": "07_offer", "module": "scenes/07_offer.js", "narration": ["[If you run X, this is the problem we solve]", "[One real proof point]", "[One call to action]"] },
+    { "id": "08_question", "module": "scenes/08_question.js", "narration": ["[An open question for the comments]"] }
+  ]
+}

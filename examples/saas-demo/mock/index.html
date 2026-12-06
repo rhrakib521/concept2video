@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>MITA — Orders</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#0f172a;--mut:#64748b;--brand:#2563eb;--ok:#16a34a;--warn:#f59e0b}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:240px 1fr;height:100vh}
+aside{background:#0f172a;color:#cbd5e1;padding:28px 22px}aside .logo{font-weight:800;font-size:22px;color:#fff;letter-spacing:-.02em;margin-bottom:34px}aside a{display:block;padding:11px 14px;border-radius:10px;color:#cbd5e1;text-decoration:none;font-weight:500;margin-bottom:4px}aside a.on{background:#1e293b;color:#fff}
+main{padding:30px 40px;overflow:auto}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}h1{font-size:26px;letter-spacing:-.02em}
+.search{width:360px;padding:12px 16px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:15px;background:#fff;transition:border .25s,box-shadow .25s}.search:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 4px rgba(37,99,235,.15)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:26px}.kpi{background:var(--card);border-radius:16px;padding:20px 22px;box-shadow:0 1px 2px rgba(0,0,0,.05)}.kpi b{display:block;font-size:30px;letter-spacing:-.03em;margin-top:6px}.kpi span{color:var(--mut);font-size:14px;font-weight:500}.kpi i{font-style:normal;color:var(--ok);font-size:13px;font-weight:600}
+table{width:100%;background:var(--card);border-radius:16px;overflow:hidden;border-collapse:collapse;box-shadow:0 1px 2px rgba(0,0,0,.05)}th{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);text-align:left;padding:14px 18px;border-bottom:1px solid #eef2f7}td{padding:16px 18px;border-bottom:1px solid #f1f5f9;font-size:15px}tr{transition:background .2s}tr:hover td{background:#f8fafc}
+.pill{display:inline-block;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600}.p-new{background:#dbeafe;color:#1d4ed8}.p-prep{background:#fef3c7;color:#b45309}.p-ready{background:#dcfce7;color:#15803d}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:600;font-size:14px;cursor:pointer;transition:transform .15s,background .2s}.btn:hover{background:#1d4ed8}.btn:active{transform:scale(.96)}
+.toast{position:fixed;right:30px;bottom:30px;background:#0f172a;color:#fff;padding:14px 20px;border-radius:12px;font-weight:500;opacity:0;transform:translateY(16px);transition:all .35s}.toast.on{opacity:1;transform:none}
+</style></head>
+<body>
+<aside><div class="logo">MITA</div><a href="#" class="on">Orders</a><a href="#">Menu</a><a href="#">Payments</a><a href="#">Customers</a><a href="#">Reports</a><a href="#">Settings</a></aside>
+<main>
+<header><h1>Orders</h1><input class="search" id="search" placeholder="Search orders, customers, items…"></header>
+<div class="kpis"><div class="kpi"><span>Today's orders</span><b>128</b><i>▲ 12% vs yesterday</i></div><div class="kpi"><span>Revenue</span><b>৳ 84,320</b><i>▲ 8%</i></div><div class="kpi"><span>Avg. prep time</span><b>14 min</b><i>▼ 2 min</i></div><div class="kpi"><span>Open now</span><b>9</b><i>&nbsp;</i></div></div>
+<table><thead><tr><th>#</th><th>Customer</th><th>Items</th><th>Channel</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody id="rows">
+<tr class="order-row"><td>#1042</td><td>Farhan Ahmed</td><td>Chicken biryani ×2, Borhani</td><td>Website</td><td>৳ 760</td><td><span class="pill p-new">New</span></td><td><button class="btn" id="accept">Accept</button></td></tr>
+<tr class="order-row"><td>#1041</td><td>Nusrat Jahan</td><td>Beef tehari, Coke</td><td>Phone</td><td>৳ 420</td><td><span class="pill p-prep">Preparing</span></td><td></td></tr>
+<tr class="order-row"><td>#1040</td><td>Walk-in</td><td>Kacchi ×4</td><td>Counter</td><td>৳ 1,480</td><td><span class="pill p-ready">Ready</span></td><td></td></tr>
+<tr class="order-row"><td>#1039</td><td>Tanvir Hasan</td><td>Chicken biryani, Firni</td><td>Website</td><td>৳ 450</td><td><span class="pill p-prep">Preparing</span></td><td></td></tr>
+<tr class="order-row"><td>#1038</td><td>Sadia Islam</td><td>Mutton rezala, Naan ×3</td><td>App</td><td>৳ 890</td><td><span class="pill p-ready">Ready</span></td><td></td></tr>
+</tbody></table>
+<div class="toast" id="toast">Order #1042 accepted · kitchen notified</div>
+</main>
+<script>
+document.getElementById('accept').onclick=e=>{const r=e.target.closest('tr');r.querySelector('.pill').className='pill p-prep';r.querySelector('.pill').textContent='Preparing';e.target.remove();const t=document.getElementById('toast');t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)};
+document.getElementById('search').oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('.order-row').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none')};
+</script></body></html>

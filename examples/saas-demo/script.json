@@ -1,0 +1,29 @@
+{
+  "title": "MITA demo test",
+  "slug": "mita-demo-test",
+  "theme": "midnight",
+  "music": "uplifting",
+  "music_volume": 0.22,
+  "brand": {
+    "name": "MITA"
+  },
+  "render": {
+    "scale": 0.75,
+    "msaa": 2
+  },
+  "scenes": [
+    {
+      "id": "01_orders",
+      "module": "scenes/01_orders.js",
+      "narration": [
+        "This is the orders screen in MITA.",
+        "Every order from your website, phone line and counter lands here, in one list.",
+        "Looking for one order? Start typing, and the list narrows down.",
+        {
+          "text": "Accept it, and the kitchen is notified instantly.",
+          "pause": 1.0
+        }
+      ]
+    }
+  ]
+}

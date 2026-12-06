@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>concept2video player</title>
+<script type="importmap">
+{ "imports": {
+  "three": "/vendor/node_modules/three/build/three.module.js",
+  "three/addons/": "/vendor/node_modules/three/examples/jsm/",
+  "gsap": "/vendor/node_modules/gsap/index.js"
+} }
+</script>
+<link rel="stylesheet" href="/engine/kit.css">
+</head>
+<body>
+<div id="frame">
+  <canvas id="gl"></canvas>
+  <div id="ui"></div>
+  <div id="captions"><span></span></div>
+  <div id="fade"></div>
+</div>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const proj = q.get('p'), sceneId = q.get('s');
+const cfg = await (await fetch(`/${proj}/script.json`)).json();
+const timings = await (await fetch(`/${proj}/build/timings.json`)).json();
+const sc = cfg.scenes.find(s => s.id === sceneId);
+const tm = timings.scenes[sceneId];
+const toon = (sc.style || cfg.style) === 'toon';   // a scene may override the video's style
+const { createKit } = await import(toon ? '/engine/toon.js' : '/engine/kit.js');
+const k = await createKit({
+  width: cfg.width || 1920, height: cfg.height || 1080,
+  theme: cfg.theme || 'midnight', duration: tm.duration, cues: tm.cues, beats: tm.beats || [],
+  captions: cfg.captions === false ? [] : tm.captions,
+  brand: cfg.brand || null, look: q.get('look') || cfg.look || null, lang: cfg.lang || 'en', sceneIndex: cfg.scenes.indexOf(sc), sceneCount: cfg.scenes.length,
+  fadeIn: sc.fadeIn ?? (toon ? 0 : 0.45), fadeOut: sc.fadeOut ?? (toon ? 0 : 0.45),
+  render: { ...(cfg.render || {}), ...(q.get('scale') ? { scale: +q.get('scale') } : {}), ...(q.get('msaa') ? { msaa: +q.get('msaa') } : {}), ...(q.get('bloom') ? { bloom: q.get('bloom') === '1' } : {}), ...(q.get('rt') ? { rt: q.get('rt') } : {}) },
+});
+const mod = await import(`/${proj}/${sc.module}`);
+await mod.default(k);
+k.finalize();
+window.__seek(0);
+window.__ready = { duration: tm.duration };
+if (q.get('play')) { const t0 = performance.now(); const loop = () => { window.__seek(((performance.now()-t0)/1000) % tm.duration); requestAnimationFrame(loop); }; loop(); }
+</script>
+</body>
+</html>

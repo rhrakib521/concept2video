@@ -1,0 +1,38 @@
+{
+  "title": "Law 1 - style sample",
+  "slug": "law-1-style-sample-clean-voice",
+  "style": "toon",
+  "voice": "clone:rakib_el",
+  "speed": 1.0,
+  "sentence_gap": 0.12,
+  "lead": 0.22,
+  "tail": 0.4,
+  "music": "playful",
+  "music_volume": 0.3,
+  "sfx_volume": 0.42,
+  "captions": true,
+  "scenes": [
+    {
+      "id": "01_party",
+      "module": "scenes/01_party.js",
+      "narration": [
+        "August, sixteen sixty-one. A man throws the most spectacular party France has ever seen.",
+        "Fireworks. Fountains. A brand new play. And the guest of honour? The King of France.",
+        "Three weeks later, the host was under arrest.",
+        "And he never walked free again."
+      ]
+    },
+    {
+      "id": "02_law",
+      "module": "scenes/02_law.js",
+      "narration": [
+        {
+          "text": "This is the first law from The 48 Laws of Power, by Robert Greene.",
+          "say": "This is the first law from The Forty-Eight Laws of Power, by Robert Greene."
+        },
+        "Never outshine the master.",
+        "Make the people above you look good, and you rise with them. Make them feel small, and you fall."
+      ]
+    }
+  ]
+}

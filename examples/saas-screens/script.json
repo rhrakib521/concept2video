@@ -1,0 +1,4 @@
+{ "title": "Screenshot scene test (daylight theme)", "slug": "saas-screens", "theme": "daylight", "captions": true,
+  "brand": { "name": "Periscale", "colors": ["#2563eb"] },
+  "render": { "scale": 0.75, "msaa": 2 },
+  "scenes": [ { "id": "01_screen", "module": "scenes/01_screen.js", "narration": ["Every order, in one place.", "Accept it in one click."] } ] }

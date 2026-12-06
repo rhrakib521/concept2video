@@ -1,0 +1,24 @@
+{
+  "title": "[Product] unveil",
+  "slug": "unveil-[product]",
+  "theme": "daylight",
+  "brand": { "name": "[Product]", "colors": ["#2563eb", "#0ea5e9", "#f43f5e"] },
+  "captions": false,
+  "music_file": "assets/[licensed-track].mp3",
+  "music_volume": 1.0,
+  "sfx": false,
+  "render": { "scale": 0.75, "msaa": 2 },
+  "notes": "Without a licensed track: delete music_file and set \"music\": \"upbeat\", \"beat_sync\": true. For a voiced launch: add spoken lines (they keep their natural length; the scene still ends on a beat) and set music_volume to about 0.35.",
+  "scenes": [
+    { "id": "01_tease", "module": "scenes/01_tease.js", "narration": [
+      { "text": "[Pain word 1.]", "silent": true, "beats": 2 },
+      { "text": "[Pain word 2.]", "silent": true, "beats": 2 },
+      { "text": "[Pain word 3.]", "silent": true, "beats": 2 },
+      { "text": "[The problem in 3-4 words.]", "silent": true, "beats": 2 } ] },
+    { "id": "02_reveal", "module": "scenes/02_reveal.js", "narration": [ { "text": "[Product]", "silent": true, "beats": 8 } ] },
+    { "id": "03_features", "module": "scenes/03_features.js", "narration": [
+      { "text": "[Feature 1, *keyword*]", "silent": true, "beats": 8 },
+      { "text": "[Feature 2, *keyword*]", "silent": true, "beats": 8 } ] },
+    { "id": "04_cta", "module": "scenes/04_cta.js", "narration": [ { "text": "[Available today]", "silent": true, "beats": 8 } ] }
+  ]
+}

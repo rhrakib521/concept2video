@@ -1,0 +1,32 @@
+# START HERE: Rakib's video system (read this first in every new chat)
+
+You are in a fresh cloud container. Everything heavy happens HERE; Rakib's own computer is only a small read-mostly store. Follow these steps in order, then do the job he asked for. Do not ask him questions the files already answer.
+
+## What lives where (state of the system)
+| Piece | Where | Size | Rule |
+|---|---|---|---|
+| Skills + engine code (this repo, `rhrakib521/concept2video`, private) | GitHub | ~3 MB text | cloned into this container each chat; never onto his computer |
+| Voice clips (`voices/<name>/ref.wav` + `ref.txt`) and personal context (`context/*.md`) | Rakib's computer, folder `concept2video-local` (shared through Remote Control) | <50 MB total | READ-only, copy only the few small files the job needs |
+| IndicF5 weights, venv, Chromium, node tools | downloaded into THIS container by the setup scripts | GBs | ephemeral, gone with the container; fine |
+| Renders, audio, builds (`projects/`) | THIS container | GBs | deliver with SendUserFile; not stored anywhere else unless he asks |
+| API keys (ElevenLabs on api.elevenlabs.io) | environment network secrets | n/a | never write a key into any file |
+
+## Steps
+1. **Get the repo** (skip if `~/concept2video/START.md` exists): `gh repo clone rhrakib521/concept2video ~/concept2video`. If gh is refused, use the GitHub connector / add_repo, or tell Rakib to reconnect GitHub (claude.ai/customize/connectors) and start a new chat. Then `mkdir -p ~/.claude/skills && cp -r ~/concept2video/.claude/skills/* ~/.claude/skills/` and read the skill you need directly with Read (a skill copied mid-chat may not appear in the skill list, so read `~/.claude/skills/<name>/SKILL.md`).
+2. **Pick the skill** from the request: Bangla story → `bangla-story-video`; English story → `english-story-video`; product launch → `product-unveil-video`; SaaS explainer/demo → `saas-explainer-video`; his own footage → `talking-head-edit`. Read that SKILL.md fully and `HANDOFF.md` (latest rules, bugs fixed, what was tried). Their rules override any habit.
+3. **Set up tools once per container** (only what the job needs; each script is safe to re-run): `bash ~/concept2video/engine/setup_tools.sh` (always, for rendering) and `bash ~/concept2video/engine/setup_indicf5.sh` (only for Bangla voice, or Whisper/bn-qa). Use `export CHROME_PATH=/opt/pw-browsers/chromium`. If a host is blocked, read the environment docs; do not work around.
+4. **Fetch the local files the job needs, nothing more.**
+   - Bangla voice needs `voices/bn_male_ref/ref.wav` + `ref.txt` (0.5 MB). English narrator (ElevenLabs Brian) needs nothing local.
+   - Also read `context/video-log.md` (look and seed of past videos: never repeat the last look) and `context/profile.md` (his products, brand colours, preferences) if the job touches them.
+   - How: `list_computer_folders` → pick `concept2video-local` → `request_computer_folder` (he approves) → on that computer run `base64 <file>` (Bash with `_host`), decode here into `~/concept2video/voices/...` or `~/concept2video/context/...`. Check with `ls -la`.
+   - If the folder is missing or the computer is `online: false`: STOP and tell him in one line what to open (Claude desktop app, Settings, Claude Code, Remote Control, share `concept2video-local`). Never swap in another voice, never ship a silent video, never invent the missing context.
+5. **Guard, then work.** `python3 engine/c2v.py voice-route projects/<p>` must print IndicF5 for Bangla and ElevenLabs for English. Then follow the skill (real-data rule first: check the internet for every number, price and assumption). Bangla: `tts` then `bn-qa`, then render, music, assemble, loudness and frame check.
+6. **Deliver** with SendUserFile (mp4 share copy, srt, SOURCES.md).
+7. **Close the loop (tiny):** append ONE line to `context/video-log.md` on his computer (date, slug, look, seed, language), only after he has the video. Any new lesson goes into the skill/HANDOFF in the repo: propose it, and when he agrees make ONE commit straight to `main` (no new branches, repos or PRs).
+
+## Clutter rules (his computer, his memory space, Claude memory)
+- Never clone, install, download models or render on his computer. Never write caches, logs, temp files, timestamped copies or `_v2` variants there.
+- Allowed writes to his computer: (a) one appended line in `context/video-log.md`; (b) a new voice/emotion clip he has just recorded, saved ONCE under its final name (`voices/<name>/ref.wav` + `ref.txt`), overwrite in place if it exists; (c) nothing else without his OK. Look first (`ls`, `du -sh concept2video-local`) and overwrite instead of creating a second file. If the folder is over 50 MB, tell him and stop writing.
+- Copy files from his computer one at a time, only the ones named in step 4; never mirror the folder.
+- Claude memory: do not save per-chat facts or progress. Save only a durable correction from him as ONE feedback note, and update the existing note instead of adding another (read the memory list first).
+- GitHub: no per-job commits. One commit only when a rule or script genuinely improved and he agreed.

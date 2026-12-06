@@ -1,0 +1,88 @@
+{
+ "title": "MITA unveil (beat-synced launch film test)",
+ "slug": "product-unveil",
+ "theme": "daylight",
+ "captions": false,
+ "brand": {
+  "name": "MITA",
+  "colors": [
+   "#2563eb",
+   "#0ea5e9",
+   "#f43f5e"
+  ]
+ },
+ "music_volume": 1.0,
+ "sfx": false,
+ "render": {
+  "scale": 0.75,
+  "msaa": 2
+ },
+ "scenes": [
+  {
+   "id": "01_tease",
+   "module": "scenes/01_tease.js",
+   "narration": [
+    {
+     "text": "Orders.",
+     "silent": true,
+     "beats": 2
+    },
+    {
+     "text": "Payments.",
+     "silent": true,
+     "beats": 2
+    },
+    {
+     "text": "Customers.",
+     "silent": true,
+     "beats": 2
+    },
+    {
+     "text": "Five different apps.",
+     "silent": true,
+     "beats": 2
+    }
+   ]
+  },
+  {
+   "id": "02_reveal",
+   "module": "scenes/02_reveal.js",
+   "narration": [
+    {
+     "text": "MITA",
+     "silent": true,
+     "beats": 8
+    }
+   ]
+  },
+  {
+   "id": "03_features",
+   "module": "scenes/03_features.js",
+   "narration": [
+    {
+     "text": "Every order, *one place*",
+     "silent": true,
+     "beats": 8
+    },
+    {
+     "text": "Accept in *one tap*",
+     "silent": true,
+     "beats": 8
+    }
+   ]
+  },
+  {
+   "id": "04_cta",
+   "module": "scenes/04_cta.js",
+   "narration": [
+    {
+     "text": "Available today",
+     "silent": true,
+     "beats": 8
+    }
+   ]
+  }
+ ],
+ "music": "upbeat",
+ "beat_sync": true
+}

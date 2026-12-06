@@ -1,0 +1,99 @@
+{
+ "sunny": {
+  "desc": "bright flat cartoon (the original)",
+  "music": "curious",
+  "trans": [
+   "cut",
+   "pop",
+   "slide",
+   "iris",
+   "zoom",
+   "wipe"
+  ],
+  "bigAnim": [
+   "slam",
+   "words"
+  ]
+ },
+ "paper": {
+  "desc": "warm cut-paper, soft brown ink, grain",
+  "music": "playful",
+  "trans": [
+   "cut",
+   "slide",
+   "wipe",
+   "pop"
+  ],
+  "bigAnim": [
+   "words",
+   "slam"
+  ]
+ },
+ "comic": {
+  "desc": "halftone dots, hard shadows, slanted headlines",
+  "music": "upbeat",
+  "trans": [
+   "cut",
+   "pop",
+   "zoom",
+   "wipe"
+  ],
+  "bigAnim": [
+   "slam"
+  ]
+ },
+ "pastel": {
+  "desc": "soft pastel, calm, gentle shadows",
+  "music": "curious",
+  "trans": [
+   "cut",
+   "slide",
+   "iris"
+  ],
+  "bigAnim": [
+   "words"
+  ]
+ },
+ "retro": {
+  "desc": "70s poster: mustard text, orange hard shadow, grain",
+  "music": "playful",
+  "trans": [
+   "cut",
+   "wipe",
+   "slide",
+   "zoom"
+  ],
+  "bigAnim": [
+   "slam",
+   "words"
+  ]
+ },
+ "candy": {
+  "desc": "hue-shifted sweets: pink/teal world",
+  "music": "upbeat",
+  "trans": [
+   "pop",
+   "zoom",
+   "slide",
+   "iris"
+  ],
+  "bigAnim": [
+   "words",
+   "slam"
+  ]
+ },
+ "lagoon": {
+  "desc": "cool teal-violet world",
+  "music": "curious",
+  "trans": [
+   "cut",
+   "slide",
+   "iris",
+   "wipe"
+  ],
+  "bigAnim": [
+   "words",
+   "slam"
+  ]
+ }
+}

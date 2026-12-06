@@ -1,0 +1,70 @@
+{
+  "title": "Periscale for Restaurants - a Friday night",
+  "slug": "periscale-restaurants-use-case",
+  "style": "toon",
+  "music": "upbeat",
+  "music_volume": 0.26,
+  "sfx_volume": 0.4,
+  "captions": true,
+  "scenes": [
+    {
+      "id": "01_chaos",
+      "module": "scenes/01_chaos.js",
+      "narration": [
+        "Friday night. Rafi's restaurant is packed.",
+        "Orders are flooding in from the website, the phone, the counter, and three different chat apps.",
+        "Paper tickets everywhere. A wrong order goes out, and a hungry customer waits forty minutes.",
+        "Rafi is running between five different tools, and none of them talk to each other.",
+        "Sound familiar?"
+      ]
+    },
+    {
+      "id": "02_intro",
+      "module": "scenes/02_intro.js",
+      "narration": [
+        "Now picture the same night, with Periscale for Restaurants.",
+        "One connected system, from the first click to the last plate."
+      ]
+    },
+    {
+      "id": "03_orders",
+      "module": "scenes/03_orders.js",
+      "narration": [
+        "A customer finds the restaurant website. The menu, photos and opening hours, all in one clean page.",
+        "She picks her dishes and orders online in a few taps.",
+        "Inside, a waiter opens table seven, adds two plates of biryani with extra raita, and sends it straight to the kitchen.",
+        "No running back and forth. The waiter stays with the guests."
+      ]
+    },
+    {
+      "id": "04_kitchen",
+      "module": "scenes/04_kitchen.js",
+      "narration": [
+        "In the kitchen, every order shows up clearly: confirmed, preparing, ready.",
+        "At the counter, the cashier opens the order, takes payment, and the change is worked out instantly.",
+        "Website, tables, kitchen, counter. One flow, and no more paper."
+      ]
+    },
+    {
+      "id": "05_smart",
+      "module": "scenes/05_smart.js",
+      "narration": [
+        "The chicken runs out? Tap sold out once, and it disappears from every menu.",
+        "Regulars get remembered. Every visit builds one guest profile, with their favourite dishes and past orders.",
+        {
+          "text": "And when customers message with questions, the AI assistant answers from the live menu, all in one inbox.",
+          "say": "And when customers message with questions, the A I assistant answers from the live menu, all in one inbox."
+        }
+      ]
+    },
+    {
+      "id": "06_result",
+      "module": "scenes/06_result.js",
+      "narration": [
+        "Faster tables. Fewer mistakes. And much happier guests.",
+        "And for the first time in months, Rafi gets to enjoy a Friday night.",
+        "Periscale for Restaurants. One connected system for everything behind your restaurant."
+      ]
+    }
+  ]
+}

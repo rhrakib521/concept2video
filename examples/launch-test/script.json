@@ -1,0 +1,5 @@
+{ "title": "Launch test", "slug": "launch-test", "theme": "violet", "music": "uplifting", "captions": false, "render": {"scale": 0.75, "msaa": 2},
+  "brand": { "name": "MITA", "colors": ["#7c3aed", "#22d3ee", "#f472b6"] },
+  "scenes": [
+    { "id": "01_reveal", "module": "scenes/01_reveal.js", "narration": ["Meet MITA.", "One place for every order, every payment, and every customer.", { "text": "Start free today at mita dot ai.", "pause": 1.5 }] }
+  ] }

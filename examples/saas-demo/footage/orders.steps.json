@@ -1,0 +1,17 @@
+{
+  "url": "file:projects/saas-demo/mock/index.html",
+  "viewport": [1600, 1000],
+  "fps": 30,
+  "lead": 1.0,
+  "steps": [
+    {"hover": ".kpi:nth-child(2)", "wait": 0.6},
+    {"mark": "kpis"},
+    {"click": "#search", "wait": 0.3},
+    {"type": "#search", "text": "biryani", "delay": 0.08, "wait": 0.9},
+    {"mark": "filtered"},
+    {"click": "#accept", "wait": 1.6},
+    {"mark": "accepted"},
+    {"wait": 0.8}
+  ],
+  "tail": 1.0
+}

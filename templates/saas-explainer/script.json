@@ -1,0 +1,22 @@
+{
+  "title": "[Product]: [one-line promise]",
+  "slug": "saas-[product]-[topic]",
+  "theme": "daylight",
+  "voice": "eleven:nPczCjzI2devNBz1zQrb",
+  "brand": { "name": "[Product]", "colors": ["#2563eb"] },
+  "music": "upbeat",
+  "music_volume": 0.26,
+  "sfx_volume": 0.4,
+  "captions": true,
+  "render": { "scale": 0.75, "msaa": 2 },
+  "screens": ["[assets/*.png or footage/*.mp4: where each came from, and whether it is a placeholder mock]"],
+  "scenes": [
+    { "id": "01_pain", "module": "scenes/01_pain.js", "style": "toon", "narration": ["[The customer's problem in one vivid moment]", "[What it costs them]"] },
+    { "id": "02_promise", "module": "scenes/02_promise.js", "narration": ["[Product name, plus the one-line promise]"] },
+    { "id": "03_feature1", "module": "scenes/03_feature1.js", "narration": ["[Feature one: what it does]", "[The benefit in plain words]"] },
+    { "id": "04_feature2", "module": "scenes/04_feature2.js", "narration": ["[Feature two]", "[Benefit]"] },
+    { "id": "05_feature3", "module": "scenes/05_feature3.js", "narration": ["[Feature three]", "[Benefit]"] },
+    { "id": "06_proof", "module": "scenes/06_proof.js", "narration": ["[A real number or a real customer quote; delete this scene if there is none]"] },
+    { "id": "07_cta", "module": "scenes/07_cta.js", "narration": ["[One call to action, plus the URL]"] }
+  ]
+}
