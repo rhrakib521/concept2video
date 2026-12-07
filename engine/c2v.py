@@ -257,9 +257,16 @@ class _Quiet(http.server.SimpleHTTPRequestHandler):
             dst.write(chunk); n -= len(chunk)
 
 
+class _Server(socketserver.ThreadingTCPServer):
+    # Chrome opens many connections at once while a scene loads (modules, fonts, icons). The default listen backlog of 5
+    # is enough on Linux (extra SYNs wait), but Windows refuses them outright -> "ERR_CONNECTION_REFUSED ... kit.js".
+    request_queue_size = 128
+    daemon_threads = True
+    allow_reuse_address = True
+
+
 def serve():
-    socketserver.TCPServer.allow_reuse_address = True
-    srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(_Quiet, directory=ROOT))
+    srv = _Server(("127.0.0.1", 0), functools.partial(_Quiet, directory=ROOT))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, srv.server_address[1]
 

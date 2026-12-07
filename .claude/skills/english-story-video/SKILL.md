@@ -1,6 +1,6 @@
 ---
 name: english-story-video
-description: Make Rakib's English animated storytelling videos for a professional, educated audience (founders, managers, investors): business strategy, economics, history, psychology and book ideas told as sourced case stories with a hook, tension, insight, proof, takeaway and an optional consultative offer for his products.
+description: "Make Rakib's English animated storytelling videos for a professional, educated audience (founders, managers, investors): business strategy, economics, history, psychology and book ideas told as sourced case stories with a hook, tension, insight, proof, takeaway and an optional consultative offer for his products."
 ---
 > **Session start:** if this is a fresh chat, first read `~/concept2video/START.md` (clone, setup, local files, clutter rules), then continue below.
 

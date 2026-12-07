@@ -1,6 +1,6 @@
 ---
 name: talking-head-edit
-description: Edit Rakib's own talking-head or shoot footage (Bangla or English) in international agency style: cut pauses and fillers, punch-ins on jump cuts, correct word-by-word captions (Bangla shaped properly), a lower third, B-roll over the voice, gentle voice clean-up, grade, and 16:9 + face-centred 9:16 exports.
+description: "Edit Rakib's own talking-head or shoot footage (Bangla or English) in international agency style: cut pauses and fillers, punch-ins on jump cuts, correct word-by-word captions (Bangla shaped properly), a lower third, B-roll over the voice, gentle voice clean-up, grade, and 16:9 + face-centred 9:16 exports."
 ---
 > **Session start:** if this is a fresh chat, first read `~/concept2video/START.md` (clone, setup, local files, clutter rules), then continue below.
 

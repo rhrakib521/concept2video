@@ -1,6 +1,6 @@
 ---
 name: product-unveil-video
-description: Make Rakib's product unveiling / launch films in international agency style (Apple, Linear, Stripe-like): music-led, cut on the beat, big kinetic English type, product screens with push-ins, a logo reveal on the drop and a CTA. For new products, major releases or offers of MITA, Periscale, Solarynth and others.
+description: "Make Rakib's product unveiling / launch films in international agency style (Apple, Linear, Stripe-like): music-led, cut on the beat, big kinetic English type, product screens with push-ins, a logo reveal on the drop and a CTA. For new products, major releases or offers of MITA, Periscale, Solarynth and others."
 ---
 > **Session start:** if this is a fresh chat, first read `~/concept2video/START.md` (clone, setup, local files, clutter rules), then continue below.
 
