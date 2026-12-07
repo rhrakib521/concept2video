@@ -1,4 +1,4 @@
-> **Voice clips are not in git.** They live on Rakib's own computer; a new session must fetch them before any Bangla voice work. See HANDOFF.md, section "Voices live on Rakib's own computer".
+> **Voice clips are not in git.** They live on Rakib's own computer, in `voices/` of his local folder `D:\E DRIVE\AI Video Editing\concept2video` (gitignored). A new session must fetch them before any Bangla voice work. See START.md step 4.
 
 # concept2video
 

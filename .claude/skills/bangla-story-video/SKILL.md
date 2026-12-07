@@ -35,7 +35,7 @@ description: Make Rakib's Bangla animated storytelling videos (বাংলা �
 - Fictional cartoon characters and names are fine (they are not data), but never present them as real people or real results.
 
 ## Voices and context live on Rakib's own computer, not in git
-The full procedure is in `START.md` (step 4 fetches only the needed files from the shared folder `concept2video-local`, step 7 and "Clutter rules" say what may be written back). Short version: Bangla voice needs `voices/bn_male_ref/ref.wav` + `ref.txt`; get them with `list_computer_folders` → `request_computer_folder` → `base64` over `_host`; if the computer is offline STOP, never use another voice.
+His local folder is `D:\E DRIVE\AI Video Editing\concept2video` (his clone of this repo, with gitignored `voices/` and `context/`). The full procedure is in `START.md` (step 4 fetches only the needed files from that folder, step 7, "Local session" and "Clutter rules" say what may be written back). Short version: Bangla voice needs `voices/bn_male_ref/ref.wav` + `ref.txt`; get them with `list_computer_folders` → `request_computer_folder` → `base64` over `_host`; if the computer is offline STOP, never use another voice.
 
 ## Bangla delivery rules (Rakib, 2026-12-06): pronunciation, questions, ending
 1. **"সোলার" is always the dental, soft "স" (Solar), never the palatal "শ"**, and the spelling is the same everywhere (script, captions, stickers). Voice-only respelling in `config.json` `bn_say`: সোলার→**স্সোলার** (also …ের, …ে). Tested: 6/6 dental in a carrier test and Whisper hears it as "solar"; the old "স্‌ওলার" gave only about 5 of 14 in a real video. Never trust the spelling alone: run `c2v.py bn-qa` (below).

@@ -202,4 +202,5 @@ Proposed fix (awaiting Rakib): rewrite scenes 02/04/05 around the real fee-for-s
 
 
 ## Voices and context live on Rakib's own computer, not in git (2026-12-06)
-The whole session procedure is `START.md` (repo root): clone from GitHub, setup scripts, fetch only the needed small files from the shared folder `concept2video-local` (`voices/`, `context/`), guards, delivery, and the clutter rules for his computer and for Claude memory. The folder layout template is in `local-template/`.
+The whole session procedure is `START.md` (repo root): clone from GitHub, setup scripts, fetch only the needed small files from his local folder (`voices/`, `context/`), guards, delivery, and the clutter rules for his computer and for Claude memory. The folder layout template is in `local-template/`.
+- **2026-12-07 (Rakib):** his one local folder for everything is `D:\E DRIVE\AI Video Editing\concept2video`. It is his clone of this repo, plus the gitignored `voices/` and `context/`, and it replaces the separate `concept2video-local`. After any commit to `main`, run `git pull --ff-only` there.

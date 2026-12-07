@@ -403,7 +403,7 @@ class IndicF5:
         self.ref, self.speed = ref, speed
         d = os.path.join(VOICES, ref); self.wav, self.txt = os.path.join(d, "ref.wav"), os.path.join(d, "ref.txt")
         for f in (self.wav, self.txt):
-            if not os.path.exists(f): raise SystemExit(f"IndicF5 reference missing: {f}. Voice clips are NOT in git: fetch them from Rakib's computer first (HANDOFF.md section 'Voices live on Rakib\'s own computer'; list_computer_folders, request_computer_folder, copy voices/<name>/ref.wav + ref.txt). Do not use another voice.")
+            if not os.path.exists(f): raise SystemExit(f"IndicF5 reference missing: {f}. Voice clips are NOT in git: fetch them from Rakib's computer first (his local folder D:/E DRIVE/AI Video Editing/concept2video/voices/<name>/; START.md step 4: list_computer_folders, request_computer_folder, copy ref.wav + ref.txt). Do not use another voice.")
         self.py = defaults().get("indicf5_python") or os.path.expanduser("~/indicf5-venv/bin/python")
         sig = hashlib.sha1(open(self.wav, "rb").read() + open(self.txt, "rb").read()).hexdigest()[:10]   # reference only; per-line text (incl. bn_say/bn_lo_forms/tone) goes into cache_text()
         self.key = f"indicf5|{ref}|{sig}|{speed}|g2p-" + hashlib.sha1(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bn_g2p.py"), "rb").read()).hexdigest()[:10]
