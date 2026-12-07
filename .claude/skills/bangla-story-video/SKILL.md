@@ -43,7 +43,7 @@ The full procedure is in `START.md` (step 4 fetches only the needed files from t
 3. **A line ending in "?" must sound like a question** (rising intonation). Tag it `"tone": "question"`; `bn-qa` measures the last 0.3 s pitch (needs +3 semitones over the line) and re-takes. IndicF5 alone gives a rise only on about 1 take in 5, so questions need many retakes; the real fix is Rakib's recorded `question` reference clip (`EMOTION_RECORDING_GUIDE.md`, `c2v.py ref-add`). Report honestly any question line that never passed.
 4. **Expression matters as much as words**: excited, worried, serious and question tones must be audible; check them, do not trust the tag.
 5. **Never read the sources aloud, and never end on them.** Sources go in the on-screen tags, `SOURCES.md` and the video description only. **Every Bangla video ends with a short comment hook**, as two lines: the question (tone question) then "কমেন্টে জানান।", e.g. আপনার এলাকায় কি সোলার পাম্প আছে? / কমেন্টে জানান। Nothing after it.
-6. **QA loop (mandatory after `tts`)**: `python3 engine/c2v.py bn-qa projects/<p> [--rounds 6]`. It checks every cached line (dental সোলার by sibilant centroid >5.5 kHz; place names heard as one word by Whisper-turbo with no inserted vowel and no inner pause; question end-rise), deletes failing takes, re-voices only those, keeps the best take if none passes, and rebuilds the scene audio. State and takes: `build/qa/`. Tools: `engine/bn_qa.py`, venv needs `pyworld`-free deps only (faster-whisper, librosa).
+6. **QA loop (mandatory after `tts`)**: `python3 engine/c2v.py bn-qa projects/<p> [--rounds 6]`. It checks every cached line (dental সোলার by sibilant centroid >5.5 kHz; place names heard as one word by Whisper-turbo with no inserted vowel and no inner pause; question end-rise), deletes failing takes, re-voices only those, keeps the best take if none passes, and rebuilds the scene audio. **Then tell Rakib which lines never passed** (every `best-effort (never passed)` line in its output, with the reason), not only question lines. State and takes: `build/qa/`. Tools: `engine/bn_qa.py`, venv needs `pyworld`-free deps only (faster-whisper, librosa).
 
 ## 1. Intake
 Ask only for what is missing:
@@ -73,7 +73,7 @@ Write numbers as Bangla words in the narration. Show the script to Rakib before 
 - **Default: `indicf5:bn_male_ref`**, IndicF5 cloned from Rakib's own recording, already set in `config.json`. Rakib approved it for all his Bangla videos.
 - On a fresh machine, run `engine/setup_indicf5.sh` first.
 - Put mispronounced words in `config.json` `bn_say`, in Bangla letters only.
-- Backup: ElevenLabs Brian (`eleven:nPczCjzI2devNBz1zQrb`). Never use Coqui, a female voice or a robotic voice.
+- No backup Bangla voice: if IndicF5 or the clip is unavailable, stop and tell Rakib. Never ElevenLabs Brian (English only), Coqui, a female voice or a robotic voice.
 - Check each line with whisper-small (`language: bengali`, `no_repeat_ngram_size: 3`) and regenerate any that come back wrong.
 - No pitch, tempo or noise processing.
 

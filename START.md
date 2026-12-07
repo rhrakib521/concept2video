@@ -2,6 +2,25 @@
 
 You are in a fresh cloud container. Everything heavy happens HERE; Rakib's own computer is only a small read-mostly store. Follow these steps in order, then do the job he asked for. Do not ask him questions the files already answer.
 
+## Rakib's rules for every video (his list, 2026-12-07; these override any habit)
+**Voices**
+- Bangla = IndicF5 with his own voice clip (`bn_voice` = `indicf5:bn_male_ref`, clip from `concept2video-local`). English = ElevenLabs Brian (`eleven:nPczCjzI2devNBz1zQrb`). Never swap them, and never use ZipVoice, Chatterbox or CosyVoice2.
+- Before any `tts`: `python3 engine/c2v.py voice-route projects/<p>` must show IndicF5 for Bangla and ElevenLabs for English. Check that the first `tts` log line names the right voice. A Bangla `tts` that finishes in seconds is wrong: stop it.
+
+**Bangla videos**
+- Use a new look and a new seed for every video (see `context/video-log.md`).
+- After `tts`, run `python3 engine/c2v.py bn-qa projects/<p>` and tell Rakib which lines never passed (every `best-effort (never passed)` line it prints).
+- Say সোলার with the soft dental স (never "Sholar") and spell it the same everywhere. Voice respellings (`config.json` `bn_say`): সোলার→স্সোলার, লালমনিরহাট→লাল্‌মনিরহাট, চুয়াডাঙ্গা→চুয়াডাঙগা.
+- Say place names as one smooth word. Lines ending in "?" must rise like a question (`"tone": "question"`).
+- Never read the sources aloud. End with a comment hook, for example "আপনার এলাকায় কি সোলার পাম্প আছে? কমেন্টে জানান।"
+- Details: "Bangla delivery rules" in the `bangla-story-video` skill.
+
+**Real data only**
+- Check the internet for every number, price and assumption, and note the source and date. Never use dummy or example numbers. If a figure can't be verified, leave it out or ask Rakib. Details: `formats/real-data-rule.md`.
+
+**No clutter**
+- No extra installs, caches or duplicate files, and no extra branches or commits unless he asks. Details: "Clutter rules" below.
+
 ## What lives where (state of the system)
 | Piece | Where | Size | Rule |
 |---|---|---|---|
@@ -20,7 +39,7 @@ You are in a fresh cloud container. Everything heavy happens HERE; Rakib's own c
    - Also read `context/video-log.md` (look and seed of past videos: never repeat the last look) and `context/profile.md` (his products, brand colours, preferences) if the job touches them.
    - How: `list_computer_folders` → pick `concept2video-local` → `request_computer_folder` (he approves) → on that computer run `base64 <file>` (Bash with `_host`), decode here into `~/concept2video/voices/...` or `~/concept2video/context/...`. Check with `ls -la`.
    - If the folder is missing or the computer is `online: false`: STOP and tell him in one line what to open (Claude desktop app, Settings, Claude Code, Remote Control, share `concept2video-local`). Never swap in another voice, never ship a silent video, never invent the missing context.
-5. **Guard, then work.** `python3 engine/c2v.py voice-route projects/<p>` must print IndicF5 for Bangla and ElevenLabs for English. Then follow the skill (real-data rule first: check the internet for every number, price and assumption). Bangla: `tts` then `bn-qa`, then render, music, assemble, loudness and frame check.
+5. **Guard, then work.** `python3 engine/c2v.py voice-route projects/<p>` must print IndicF5 for Bangla and ElevenLabs for English. Then follow the skill (real-data rule first: check the internet for every number, price and assumption). Bangla: `tts` then `bn-qa` (tell Rakib every line that never passed), then render, music, assemble, loudness and frame check.
 6. **Deliver** with SendUserFile (mp4 share copy, srt, SOURCES.md).
 7. **Close the loop (tiny):** append ONE line to `context/video-log.md` on his computer (date, slug, look, seed, language), only after he has the video. Any new lesson goes into the skill/HANDOFF in the repo: propose it, and when he agrees make ONE commit straight to `main` (no new branches, repos or PRs).
 

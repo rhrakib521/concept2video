@@ -58,6 +58,8 @@ On a machine **with a GPU**, remove the swiftshader flags from `CHROME_ARGS` in 
 
 ## Your own voice (cloned)
 
+> **Not for Rakib's videos (his rule, 2026-12-07):** English = ElevenLabs Brian, Bangla = IndicF5 with his own clip. Never use ZipVoice, Chatterbox or CosyVoice2. This section documents the old clone tooling only.
+
 **Clone voice `clone:rakib_el`** (optional; set `"voice": "clone:rakib_el"`). It is cloned from Rakib's ElevenLabs preview. The profile has `"model": "fp32"`, `"ref_tempo": 1.3` and `"post": {"clean": true, "room": 0.07}`:
 - **Speed comes from the reference.** The reference clip is sped up 1.3× (pitch kept), so the model talks at about 205 wpm on its own. Nothing is time-stretched afterwards.
 - ZipVoice's own `speed` above 1.0 cuts sentences off. Stretching the output with atempo (WSOLA) left a metallic edge.

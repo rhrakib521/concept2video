@@ -2,4 +2,4 @@
 - Products: Solarynth, Periscale, MITA (add one-line descriptions, real proof points, links)
 - Brand colours / logos: (add)
 - Channels and audience: (add)
-- Standing rules: always check the internet for real data and prices; never dummy numbers; Bangla = IndicF5 clone of my voice; English = ElevenLabs Brian; end Bangla videos with a comment hook.
+- Standing rules: the full list is "Rakib's rules for every video" at the top of START.md (voices never swapped, voice-route + bn-qa, dental-s সোলার, real data with source and date, no clutter).
