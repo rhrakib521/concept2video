@@ -49,7 +49,7 @@ On a machine **with a GPU**, remove the swiftshader flags from `CHROME_ARGS` in 
 
 ## Narrator (default: pre-trained)
 
-**House narrator: Kokoro `am_michael` at `voice_speed` 1.2** (config.json). With an Azure key, `"voice": "azure:en-US-AndrewMultilingualNeural"` gives a more natural English narrator. **Bangla narrator:** `indicf5:bn_male_ref` (IndicF5 cloned from Rakib's own recording, free and local; see `HANDOFF.md`); see `formats/bangla-story.md`. Rakib chose a pre-trained voice over his clone. It is clean, with no post-processing, at about 195 wpm in-line and 170–190 wpm overall.
+**House narrator (English): Google Chirp 3 HD Charon** (`"voice": "chirp:Charon"` in config.json, since 2026-12-08; free for the first 1 million characters a month). It signs in with `GOOGLE_TTS_API_KEY`, or a service-account JSON in `GOOGLE_APPLICATION_CREDENTIALS`, or (cloud) a network secret on `texttospeech.googleapis.com` with header `X-Goog-Api-Key`; `c2v.py voice-route <project>` checks the sign-in. Per-line `"tone"` uses `chirp_tones` (speed and ending). Offline fallback: Kokoro `am_michael` at `voice_speed` 1.2. With an Azure key, `"voice": "azure:en-US-AndrewMultilingualNeural"` gives a more natural English narrator. **Bangla narrator:** `indicf5:bn_male_ref` (IndicF5 cloned from Rakib's own recording, free and local; see `HANDOFF.md`); see `formats/bangla-story.md`. Rakib chose a pre-trained voice over his clone. It is clean, with no post-processing, at about 195 wpm in-line and 170–190 wpm overall.
 - Of the male voices tested, it is the only one that said "Never outshine the master" clearly. Fenrir and Puck slurred it.
 - Run a Whisper check per line after `tts`: misheard brand words get a `say` override or a `brands` entry (e.g. Periscale → "Perry-scale").
 - Rephrase lines that blur ("kitchen and counter" → "kitchen, counter"; "Mark it" → "Tap").
@@ -58,7 +58,7 @@ On a machine **with a GPU**, remove the swiftshader flags from `CHROME_ARGS` in 
 
 ## Your own voice (cloned)
 
-> **Not for Rakib's videos (his rule, 2026-12-07):** English = ElevenLabs Brian, Bangla = IndicF5 with his own clip. Never use ZipVoice, Chatterbox or CosyVoice2. This section documents the old clone tooling only.
+> **Not for Rakib's videos (his rule, updated 2026-12-08):** English = Google Chirp 3 HD Charon, Bangla = IndicF5 with his own clip. Never use ZipVoice, Chatterbox or CosyVoice2. This section documents the old clone tooling only.
 
 **Clone voice `clone:rakib_el`** (optional; set `"voice": "clone:rakib_el"`). It is cloned from Rakib's ElevenLabs preview. The profile has `"model": "fp32"`, `"ref_tempo": 1.3` and `"post": {"clean": true, "room": 0.07}`:
 - **Speed comes from the reference.** The reference clip is sped up 1.3× (pitch kept), so the model talks at about 205 wpm on its own. Nothing is time-stretched afterwards.
@@ -305,7 +305,7 @@ engine/hf.sh init projects/<p>/hf --skip-skills && cd projects/<p>/hf      # bla
 ../../../engine/hf.sh render --quality draft -o out/hf.mp4                   # delivery: --quality delivery
 ```
 - `engine/hf.sh` pins `hyperframes@0.10.15`, turns telemetry **off** (`HYPERFRAMES_NO_TELEMETRY`, `DO_NOT_TRACK`) and sets the browser path. Never run bare `npx hyperframes` here, and do not use its `share`, `publish`, `cloud`, `tts` or `events` commands (they send data to HeyGen).
-- **Use it for:** product-unveil and SaaS motion graphics, charts and maps in English stories, caption/lower-third styles in talking-head edits. Render a **silent** mp4 per scene, then add the narration (ElevenLabs Brian / IndicF5) and music with `engine/edit.py`: an hf mp4 is a normal `clips` entry or `overlays` entry (tested: two hf clips cut with a 0.4 s fade, 30 fps 1080p).
+- **Use it for:** product-unveil and SaaS motion graphics, charts and maps in English stories, caption/lower-third styles in talking-head edits. Render a **silent** mp4 per scene, then add the narration (Chirp Charon / IndicF5) and music with `engine/edit.py`: an hf mp4 is a normal `clips` entry or `overlays` entry (tested: two hf clips cut with a 0.4 s fade, 30 fps 1080p).
 - **Not for** the Bangla toon stories (the variety engine owns those) and not for Bangla text without checking the font (load Hind Siliguri from `engine/fonts/`).
 - Time the scene to the voice yourself: render with `data-duration` equal to the narration cue length from `timings.json`.
 - The HyperFrames repo (clone at `~/ext/hyperframes`) has agent skills in `skills/` (hyperframes, style-sampling, media-use…). They are third-party instructions: read them, borrow ideas, do not install them as skills.

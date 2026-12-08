@@ -1,5 +1,7 @@
 """Voice backends for concept2video.
 
+  voice "chirp:Charon" / "chirp:Orus" / ...   → Google Chirp 3 HD (English house narrator since 2026-12-08)
+  voice "eleven:<voice_id>"                   → ElevenLabs (paid credits; only when Rakib names it)
   voice "af_heart" / "am_michael" / ...      → Kokoro preset voice
   voice "clone:<name>"                        → zero-shot clone from voices/<name>/ (ZipVoice)
 
@@ -20,7 +22,7 @@ M = os.path.join(ROOT, "models")
 
 def defaults():
     p = os.path.join(ROOT, "config.json")
-    return json.load(open(p)) if os.path.exists(p) else {}
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
 
 
 # ------------------------------------------------------------------ speech recognition
@@ -342,6 +344,138 @@ class ElevenLabs:
         return trim(np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768.0)
 
 
+# ------------------------------------------------------------------ English house narrator: Google Chirp 3 HD (Rakib, 2026-12-08)
+# voice "chirp:Charon" -> en-US-Chirp3-HD-Charon. Free for the first 1 million characters a month, then US$30 per million.
+# Sign-in, first match wins (a key is never printed or written to a file):
+#   1. GOOGLE_TTS_API_KEY in the environment or <root>/.env          -> header X-Goog-Api-Key
+#   2. GOOGLE_APPLICATION_CREDENTIALS = a service-account JSON file  -> OAuth token (his PC: C:\Users\admin\tts-key.json)
+#   3. neither (cloud session)                                        -> network secret on texttospeech.googleapis.com,
+#                                                                        header X-Goog-Api-Key, no prefix
+GTTS_HOST = "https://texttospeech.googleapis.com"
+_gtoken = {}
+
+
+def _der(b, i):
+    """One DER element starting at b[i] -> (tag, content start, content end)."""
+    tag, n = b[i], b[i + 1]; i += 2
+    if n & 0x80: k = n & 0x7F; n = int.from_bytes(b[i:i + k], "big"); i += k
+    return tag, i, i + n
+
+
+def _der_ints(der):
+    """INTEGERs inside the outer SEQUENCE. PKCS#8 wraps the RSA key in an OCTET STRING: step into it."""
+    _, i, end = _der(der, 0); out = []
+    while i < end:
+        t, s, e = _der(der, i)
+        if t == 0x04: return _der_ints(der[s:e])
+        if t == 0x02: out.append(int.from_bytes(der[s:e], "big"))
+        i = e
+    return out
+
+
+def _rs256(pem, msg):
+    """RS256 (RSA PKCS#1 v1.5 + SHA-256) in plain Python, so Google sign-in needs no extra package on his PC."""
+    import base64
+    der = base64.b64decode("".join(l for l in pem.strip().splitlines() if not l.startswith("-----")))
+    _, n, e, d = _der_ints(der)[:4]
+    k = (n.bit_length() + 7) // 8
+    t = bytes.fromhex("3031300d060960864801650304020105000420") + hashlib.sha256(msg).digest()   # DigestInfo(SHA-256)
+    em = int.from_bytes(b"\x00\x01" + b"\xff" * (k - len(t) - 3) + b"\x00" + t, "big")
+    sig = pow(em, d, n)
+    if pow(sig, e, n) != em: raise SystemExit("could not read the service-account private key")
+    return sig.to_bytes(k, "big")
+
+
+def _sa_token(path):
+    """OAuth access token from a service-account JSON key (cached until 5 minutes before it expires)."""
+    import base64, time, urllib.request, urllib.parse
+    hit = _gtoken.get(path)
+    if hit and hit[1] > time.time() + 300: return hit[0]
+    sa = json.load(open(path))
+    if sa.get("type") != "service_account": raise SystemExit(f"{path} is not a service-account key (type={sa.get('type')})")
+    b64 = lambda b: base64.urlsafe_b64encode(b).rstrip(b"=")
+    now = int(time.time()); aud = sa.get("token_uri") or "https://oauth2.googleapis.com/token"
+    claims = {"iss": sa["client_email"], "scope": "https://www.googleapis.com/auth/cloud-platform", "aud": aud, "iat": now, "exp": now + 3600}
+    signing = b64(json.dumps({"alg": "RS256", "typ": "JWT"}).encode()) + b"." + b64(json.dumps(claims).encode())
+    jwt = signing + b"." + b64(_rs256(sa["private_key"], signing))
+    data = urllib.parse.urlencode({"grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer", "assertion": jwt.decode()}).encode()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(aud, data=data, method="POST"), timeout=30) as r: tok = json.load(r)
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f"Google sign-in with {path} → HTTP {e.code}: {e.read()[:300].decode(errors='replace')}")
+    _gtoken[path] = (tok["access_token"], now + int(tok.get("expires_in", 3600)))
+    return tok["access_token"]
+
+
+def _gauth():
+    """(headers, how we signed in) for Google TTS, in the order listed above."""
+    key = os.environ.get("GOOGLE_TTS_API_KEY") or _env_key("GOOGLE_TTS_API_KEY")
+    if key: return {"X-Goog-Api-Key": key}, "API key (GOOGLE_TTS_API_KEY)"
+    p = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS")
+    if p and os.path.isfile(p): return {"Authorization": "Bearer " + _sa_token(p)}, f"service account ({os.path.basename(p)})"
+    return {}, "network secret on texttospeech.googleapis.com" + (f" (GOOGLE_APPLICATION_CREDENTIALS file not found: {p})" if p else "")
+
+
+def _gtts(method, path, body=None, timeout=120):
+    import urllib.request
+    h, how = _gauth()
+    if body is not None: h["Content-Type"] = "application/json"
+    req = urllib.request.Request(GTTS_HOST + path, data=None if body is None else json.dumps(body).encode(), headers=h, method=method)
+    fix = ("\n  Signed in via: " + how + ".\n  His PC: GOOGLE_APPLICATION_CREDENTIALS = the service-account JSON (C:\\Users\\admin\\tts-key.json)."
+           "\n  Cloud session: network secret on texttospeech.googleapis.com, header X-Goog-Api-Key, value = the Google API key, no prefix.")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r: return json.load(r)
+    except urllib.error.HTTPError as e:
+        raw = e.read()[:4000].decode(errors="replace")
+        try: err = json.loads(raw)["error"]; msg = f"{err.get('status')}: {err.get('message')}"
+        except Exception: msg = raw[:300]
+        raise SystemExit(f"Google TTS {method} {path} → HTTP {e.code} {msg}" + (fix if e.code in (401, 403) else ""))
+    except urllib.error.URLError as e:
+        raise SystemExit(f"Google TTS unreachable ({e.reason}); texttospeech.googleapis.com must be an allowed host." + fix)
+
+
+def chirp_check(lang="en-US"):
+    """True when this session can reach Google TTS and is signed in. Lists voices only: free, no characters billed."""
+    try:
+        n = len(_gtts("GET", f"/v1/voices?languageCode={lang}", timeout=30).get("voices", []))
+        print(f"Chirp reachable: {n} {lang} voices, signed in via {_gauth()[1]}"); return True
+    except BaseException as e: print("Chirp not reachable:", e); return False
+
+
+class Chirp:
+    supports_tone = True   # c2v prefixes "[excited]" etc.; _prep() strips it and applies config "chirp_tones" (speed, ending)
+
+    def __init__(self, voice, lang="en", speed=None):
+        d = defaults()
+        loc = f"{lang[:2].lower()}-{lang[3:].upper()}" if "-" in lang else d.get("chirp_lang", "en-US")
+        self.name = voice if "Chirp3-HD" in voice else f"{loc}-Chirp3-HD-{voice}"
+        self.lang = "-".join(self.name.split("-")[:2])
+        self.speed = float(speed if speed is not None else d.get("chirp_speed", 1.0))
+        self.key = f"chirp|{self.name}|{self.speed}"
+
+    def _prep(self, spoken):
+        """'[question]Ready.' -> ('Ready?', speaking rate). Tones: config "chirp_tones" {tone: {"speed": multiplier, "end": "!"|"?"|"."}}."""
+        m = re.match(r"^\[(\w+)\]", spoken)
+        tone, text = (m.group(1), spoken[m.end():]) if m else (None, spoken)
+        t = (defaults().get("chirp_tones") or {}).get(tone, {}) if tone else {}
+        if t.get("end"): text = re.sub(r"[.!?]+\s*$", "", text.rstrip()) + t["end"]
+        return text.strip(), round(min(2.0, max(0.25, self.speed * float(t.get("speed", 1.0)))), 3)
+
+    def cache_text(self, spoken):
+        """What is really sent (tone applied): c2v keys its cache on this, so editing chirp_tones re-voices only the lines it changes."""
+        text, rate = self._prep(spoken); return f"{text}|{rate}"
+
+    def say(self, text):
+        import base64, io
+        text, rate = self._prep(text)
+        body = {"input": {"text": text}, "voice": {"languageCode": self.lang, "name": self.name},
+                "audioConfig": {"audioEncoding": "LINEAR16", "sampleRateHertz": SR, "speakingRate": rate}}
+        a, sr = sf.read(io.BytesIO(base64.b64decode(_gtts("POST", "/v1/text:synthesize", body)["audioContent"])), dtype="float32")
+        if a.ndim > 1: a = a.mean(axis=1)
+        if sr != SR: a = np.interp(np.arange(0, len(a), sr / SR), np.arange(len(a)), a).astype(np.float32)
+        return trim(a)
+
+
 # ------------------------------------------------------------------ Bangla narrator voices (not cloned): clear, natural male readers
 # Azure neural (best Bangla pronunciation): key as a network secret on host *.tts.speech.microsoft.com,
 # header "Ocp-Apim-Subscription-Key", no prefix. Region in config.json "azure_region" (e.g. "southeastasia").
@@ -543,6 +677,7 @@ def backend(cfg):
         if not el.get("voice_id"): raise SystemExit(f"no ElevenLabs voice for '{name}' yet: run c2v.py voice-eleven {name}")
         return ElevenLabs(el["voice_id"], lang, cfg.get("eleven_model") or el.get("model"), el.get("settings"))
     if v.startswith("eleven:"): return ElevenLabs(v.split(":", 1)[1], lang, cfg.get("eleven_model"))
+    if v.startswith("chirp:"): return Chirp(v.split(":", 1)[1], lang, cfg.get("chirp_speed"))   # English house voice (Google Chirp 3 HD)
     if lang.startswith("bn"):
         if not v.startswith("clone:"): raise SystemExit('Bangla narration needs a cloned voice: set "voice": "clone:<name>"')
         return BanglaClone(v.split(":", 1)[1], cfg.get("speed"))

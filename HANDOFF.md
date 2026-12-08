@@ -41,6 +41,14 @@ A new session should restore this bundle, read this file, `README.md` and `forma
   - warm low-mids, a soft 2–5 kHz, a little air on top
 - **Delivery:** always check stills, then verify the duration, −16 LUFS loudness and a frame montage. Deliver the mp4 and srt.
 
+## English voice: Google Chirp 3 HD (2026-12-08)
+- **Why:** ElevenLabs' 10,000 credits lasted about 3 videos. Chirp 3 HD is free for the first 1 million characters a month (a 3-minute narration is about 3,000 characters), then US$30 per million (Google pricing page, checked 2026-12-08).
+- **Setting:** `config.json` `voice` = `chirp:Charon`, `chirp_lang` en-US, `chirp_speed` 1.0, `chirp_tones` (excited ×1.06 and "!", question "?", serious ×0.95, worried ×0.93). Rakib picked Charon from 8 male samples of the Periscale lines (Charon, Orus, Algenib, Iapetus, Alnilam, Sadaltager, Fenrir, Rasalgethi). At speed 1.0 they measured 171–198 wpm in-line; about 3 s per 3 lines.
+- **Engine:** `voices.Chirp` posts to `https://texttospeech.googleapis.com/v1/text:synthesize` (LINEAR16, 24 kHz) with plain urllib; no Google package is needed. Chirp has no emotion control (only speed, pauses and pronunciation), so tone comes from the voice choice plus `chirp_tones`.
+- **Sign-in, first match wins:** `GOOGLE_TTS_API_KEY` (environment or `.env`) → `GOOGLE_APPLICATION_CREDENTIALS` service-account JSON (his PC: `C:\Users\admin\tts-key.json`, project `robust-flow-517106-a1`; RS256 is signed in plain Python, nothing installed) → nothing, so in a cloud session the network secret on `texttospeech.googleapis.com` adds `X-Goog-Api-Key`.
+- **Guard:** `c2v.py voice-route <p>` lists voices (free) and prints `STOP` if Chirp is not signed in. Bangla routing is unchanged (IndicF5).
+- **Windows:** `c2v.py` reruns itself with `-X utf8`, because `config.json` holds Bangla and Python on Windows read it as cp1252.
+
 ## Bangla voice (DONE: Rakib: "this voice for bangla is perfect, make it default for all my uses")
 - **Default Bangla narrator = IndicF5 cloned from Rakib's own recording.** `config.json`: `bn_voice` = `indicf5:bn_male_ref`, `indicf5_speed` 1.2, `indicf5_nfe` 32, `indicf5_cfg` 2.0, `indicf5_python` = `~/indicf5-venv/bin/python`. Free, offline-capable, MIT model, his own voice reference, so commercial use is fine.
 - **Fresh machine:** run `engine/setup_indicf5.sh` (torch from PyPI, IndicF5 from GitHub, pins numpy 2.1-2.3 etc.). The reference is in `voices/bn_male_ref/` (`ref.wav` + `ref.txt`, exact words). Load the model the working way only: `engine/indicf5_worker.py` (never `AutoModel.from_pretrained`, which fails with a meta-device error).
@@ -96,7 +104,7 @@ Everything here was tested with real renders (stills checked, loudness measured)
 - **Setup on a fresh machine:** `engine/setup_tools.sh` (Playwright, fonts, OpenCV < 5, npm vendor) and `engine/setup_indicf5.sh` (torch venv: IndicF5 voice and faster-whisper). Cloud Chromium: `CHROME_PATH=/opt/pw-browsers/chromium`.
 - **Voice decisions stand:**
   - Bangla: IndicF5 cloned from Rakib's recording.
-  - English: ElevenLabs Brian (`eleven:nPczCjzI2devNBz1zQrb`); the key works via the `xi-api-key` network secret. Free fallback: Kokoro `am_michael` (not installed in this container).
+  - English: Google Chirp 3 HD Charon (`chirp:Charon`) since 2026-12-08 (see "English voice: Google Chirp 3 HD"). ElevenLabs Brian only when Rakib names it. Offline fallback: Kokoro `am_michael`.
 - **Pending from Rakib:**
   - real talking-head footage, to run format 5 on a real face
   - a licensed music track for format 4

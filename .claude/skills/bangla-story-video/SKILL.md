@@ -12,7 +12,7 @@ description: Make Rakib's Bangla animated storytelling videos (বাংলা �
 ## Voice routing: exact rules (a past mistake; never repeat)
 **What goes where**
 - **Bangla (`"lang": "bn"`) → IndicF5**, `config.json` `bn_voice` = `indicf5:bn_male_ref` (Rakib's own recording). Never ElevenLabs, Kokoro or any clone, unless Rakib asks for that in the same message.
-- **English → ElevenLabs Brian**, `config.json` `voice` = `eleven:nPczCjzI2devNBz1zQrb`. The English clones (ZipVoice, Chatterbox, CosyVoice2) were rejected: do not offer or use them.
+- **English → Google Chirp 3 HD Charon**, `config.json` `voice` = `chirp:Charon` (free up to 1 million characters a month; Rakib switched from ElevenLabs Brian on 2026-12-08 because the credits ran out). ElevenLabs Brian (`eleven:nPczCjzI2devNBz1zQrb`) only when Rakib names it for that video. The English clones (ZipVoice, Chatterbox, CosyVoice2) were rejected: do not offer or use them.
 - `voice` is the English house voice and `bn_voice` is the Bangla one. Do not put `"voice"` in a Bangla `script.json`.
 
 **How the engine decides** (`c2v.load()` + `voices.backend()`): `load()` copies the global `voice` into scripts but skips it for `lang: bn`; `backend()` sends Bangla to `bn_voice` unless the script itself sets `"voice": "eleven:…"`.
@@ -20,7 +20,7 @@ description: Make Rakib's Bangla animated storytelling videos (বাংলা �
 **The mistake (2026-12-06).** I switched the English default to Brian by editing `config.json`. The engine copied it into the Bangla story, so all 28 Bangla lines went to ElevenLabs (credits spent) instead of IndicF5. A run that finished in 45 s should have warned me, because real IndicF5 takes minutes per video.
 
 **Checks, every time**
-1. Before any `tts`: `python3 engine/c2v.py voice-route projects/<p>` must print `IndicF5` for Bangla and `ElevenLabs` for English. If it prints `STOP`, fix the routing first.
+1. Before any `tts`: `python3 engine/c2v.py voice-route projects/<p>` must print `IndicF5` for Bangla and `Chirp` for English (plus `Chirp reachable`). If it prints `STOP`, fix the routing or the Chirp sign-in first; never fall back to another English voice.
 2. When `tts` starts, the first log line must be `voice: indicf5 bn_male_ref` (Bangla) or `voice: eleven …` (English). If a Bangla run says `eleven`, kill it at once (`pkill -f c2v.py`).
 3. A `tts` that finishes in seconds, or reports the same durations as an earlier voice, means a cache hit or the wrong backend. For Bangla, `indicf5_worker.py` must be running while it generates.
 4. After editing `config.json`, `c2v.py` or `voices.py`: re-run `voice-route` on one Bangla and one English project before generating anything.
@@ -73,7 +73,7 @@ Write numbers as Bangla words in the narration. Show the script to Rakib before 
 - **Default: `indicf5:bn_male_ref`**, IndicF5 cloned from Rakib's own recording, already set in `config.json`. Rakib approved it for all his Bangla videos.
 - On a fresh machine, run `engine/setup_indicf5.sh` first.
 - Put mispronounced words in `config.json` `bn_say`, in Bangla letters only.
-- No backup Bangla voice: if IndicF5 or the clip is unavailable, stop and tell Rakib. Never ElevenLabs Brian (English only), Coqui, a female voice or a robotic voice.
+- No backup Bangla voice: if IndicF5 or the clip is unavailable, stop and tell Rakib. Never an English voice (Chirp, ElevenLabs Brian), Coqui, a female voice or a robotic voice.
 - Check each line with whisper-small (`language: bengali`, `no_repeat_ngram_size: 3`) and regenerate any that come back wrong.
 - No pitch, tempo or noise processing.
 

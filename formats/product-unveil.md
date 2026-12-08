@@ -9,7 +9,7 @@ A short, music-led launch film for a new product or a major release (MITA, Peris
 - **The product looks premium.** Screens float with soft shadows, push in on one element per feature, and use macro crops of real UI.
 - **Restraint:** one accent colour, lots of whitespace, no emoji props, no cartoon characters (unless the brand is playful), no sound effects except on the reveal.
 - **Bright by default:** the `daylight` theme (Rakib's preference). A dark "keynote" look (`midnight` theme) only when he asks for it.
-- **Voice is optional.** Most launch films are text-only. A short founder line or ElevenLabs Brian can sit on the hero line.
+- **Voice is optional.** Most launch films are text-only. A short founder line or the house voice (Chirp Charon) can sit on the hero line.
 
 ## Beat sheet (≈ 30–45 s at 100–128 bpm; scale to 60–75 s)
 

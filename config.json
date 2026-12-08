@@ -1,5 +1,22 @@
 {
-  "voice": "eleven:nPczCjzI2devNBz1zQrb",
+  "voice": "chirp:Charon",
+  "chirp_lang": "en-US",
+  "chirp_speed": 1.0,
+  "chirp_tones": {
+    "excited": {
+      "speed": 1.06,
+      "end": "!"
+    },
+    "question": {
+      "end": "?"
+    },
+    "serious": {
+      "speed": 0.95
+    },
+    "worried": {
+      "speed": 0.93
+    }
+  },
   "bn_voice": "indicf5:bn_male_ref",
   "azure_region": "southeastasia",
   "brands": {

@@ -10,6 +10,7 @@
   c2v.py plan     <project> [--seed N] [--look NAME|auto] [--force]   director: write a varied storyboard (scenes/NN.json) from the narration
   c2v.py preview  <project>                 silent animatic: fake voice (no model, no cost) → render → music → assemble
 
+  c2v.py voice-route <project>                                    GUARD before tts: which voice this project uses (+ Chirp sign-in check)
   c2v.py ref-add    <name> <audio> --text "exact words" [--tone excited]   register an emotion reference clip for IndicF5 (ref-list shows them)
   c2v.py voice-add  <name> <recording> [--text "exact words"]   create a cloned-voice profile in voices/<name>/
   c2v.py voice-test <name>                                        speak 3 test lines → voices/<name>/test.wav
@@ -19,6 +20,8 @@
   c2v.py voice-default <name|preset>                              default voice for scripts without "voice"
 """
 import glob, sys, os, json, hashlib, subprocess, threading, time, re, shutil, functools, http.server, socketserver
+if __name__ == "__main__" and os.name == "nt" and not sys.flags.utf8_mode:   # his PC: config.json and scripts hold Bangla, Windows opens files as cp1252 → rerun in UTF-8 mode
+    sys.exit(subprocess.call([sys.executable, "-X", "utf8", *sys.argv]))
 import numpy as np, soundfile as sf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -544,9 +547,11 @@ if __name__ == "__main__":
         import voices
         if a[0] == "voice-route":   # GUARD: which voice will this project really use? run before any tts (costs nothing, loads no model)
             pd, cfg = load(a[1]); b = voices.backend(cfg); lang = str(cfg.get("lang", "en")).lower()
-            want = "IndicF5" if lang.startswith("bn") else "ElevenLabs"
+            want = "IndicF5" if lang.startswith("bn") else "Chirp"
             print(f"{a[1]}: lang={lang} -> {type(b).__name__} ({b.key.split('|')[0]} {b.key.split('|')[1] if '|' in b.key else ''})")
             if type(b).__name__ != want and not cfg.get("voice"): sys.exit(f"STOP: expected {want} for lang={lang} but got {type(b).__name__}. Fix routing before generating.")
+            if isinstance(b, voices.Chirp) and not os.environ.get("C2V_OFFLINE") and not voices.chirp_check(b.lang):   # free call: lists voices, bills no characters
+                sys.exit("STOP: Chirp is not signed in or not reachable (see above). Fix that before generating.")
             sys.exit(0)
         if a[0] == "voice-add":
             prof, heard = voices.add_voice(a[1], a[2], opt_text)

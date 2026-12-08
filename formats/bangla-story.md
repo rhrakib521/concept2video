@@ -52,7 +52,7 @@ Without an offer, beat 6 becomes **the lesson in one line** ("রোদ প্�
   - **Default: `indicf5:bn_male_ref`**, which is IndicF5 cloned from Rakib's own recording (`voices/bn_male_ref/ref.wav` + `ref.txt`). Rakib: "this voice for bangla is perfect, make it default for all my uses".
   - Settings live in `config.json`: `indicf5_speed` 1.2, `indicf5_nfe` 32, `indicf5_cfg` 2.0. A fresh machine needs `engine/setup_indicf5.sh`.
   - **Pronunciation fixes** go in `config.json` `bn_say`. These are voice-only respellings in Bangla letters, never Hindi (`সোলার`→`স্সোলার`, `বসল`→`বসলো`; full list in the skill's "Bangla delivery rules"). Captions keep the real spelling. Unchecked loanwords: প্যানেল, ব্যাটারি, লোডশেডিং.
-  - **No backup Bangla voice.** If IndicF5 or Rakib's clip is unavailable, stop and tell him; never swap to ElevenLabs Brian (English only) unless he asks in the same message. Coqui was rejected and removed: never reinstall it.
+  - **No backup Bangla voice.** If IndicF5 or Rakib's clip is unavailable, stop and tell him; never swap to an English voice (Chirp or ElevenLabs Brian) unless he asks in the same message. Coqui was rejected and removed: never reinstall it.
   - Write numbers as words in the narration (use the `say` field when captions should show digits).
   - Check every line with whisper-small (`language: bengali`, `no_repeat_ngram_size: 3`). It writes Devanagari, so compare by sound. Rakib's ear decides naturalness.
   - Speed is about 1 min per line on 4 CPU cores. Don't run other heavy jobs in parallel.
