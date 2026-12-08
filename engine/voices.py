@@ -1,6 +1,6 @@
 """Voice backends for concept2video.
 
-  voice "chirp:Charon" / "chirp:Orus" / ...   → Google Chirp 3 HD (English house narrator since 2026-12-08)
+  voice "chirp:Sadaltager" / "chirp:Rasalgethi" → Google Chirp 3 HD (English house narrator since 2026-12-08)
   voice "eleven:<voice_id>"                   → ElevenLabs (paid credits; only when Rakib names it)
   voice "af_heart" / "am_michael" / ...      → Kokoro preset voice
   voice "clone:<name>"                        → zero-shot clone from voices/<name>/ (ZipVoice)
@@ -345,7 +345,7 @@ class ElevenLabs:
 
 
 # ------------------------------------------------------------------ English house narrator: Google Chirp 3 HD (Rakib, 2026-12-08)
-# voice "chirp:Charon" -> en-US-Chirp3-HD-Charon. Free for the first 1 million characters a month, then US$30 per million.
+# voice "chirp:Sadaltager" -> en-US-Chirp3-HD-Sadaltager. Free for the first 1 million characters a month, then US$30 per million.
 # Sign-in, first match wins (a key is never printed or written to a file):
 #   1. GOOGLE_TTS_API_KEY in the environment or <root>/.env          -> header X-Goog-Api-Key
 #   2. GOOGLE_APPLICATION_CREDENTIALS = a service-account JSON file  -> OAuth token (his PC: C:\Users\admin\tts-key.json)

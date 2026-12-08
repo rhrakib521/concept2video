@@ -39,7 +39,7 @@ High-end product explainers for Periscale, MITA and other products, in the style
 
 ## Production (engine: concept2video)
 - **Script:** start from `templates/saas-explainer/script.json` (3D kit with the `daylight` theme; the pain scene is toon).
-- **Voice:** Google Chirp 3 HD Charon (`chirp:Charon`, the house English voice since 2026-12-08), confident and unhurried at 155–175 wpm. Chirp runs about 175–200 wpm in-line at speed 1.0, so set `"chirp_speed": 0.9` in the script if it feels rushed. Fallback: Kokoro `am_michael` at 1.2. Run Whisper base.en on every line and spell out acronyms in `say` ("A I").
+- **Voice:** Google Chirp 3 HD Sadaltager (`chirp:Sadaltager`, the house English voice since 2026-12-08), confident and unhurried at 155–175 wpm. Sadaltager at the house speed 1.1 runs about 200 wpm in-line, so set `"chirp_speed": 1.0` (or 0.95) in the script if it feels rushed. Fallback: Kokoro `am_michael` at 1.2. Run Whisper base.en on every line and spell out acronyms in `say` ("A I").
 - **Music:** `upbeat` at 0.26. Sound effects at 0.4. Ducking is automatic.
 - **Render:** `{"scale": 0.75, "msaa": 2}` on CPU. Check stills of every feature beat at the spotlight moment before rendering.
 - **Exports:** 16:9 master, a 30 s cut-down (pain → 2 best features → CTA), and 1:1 / 9:16 for social via `engine/edit.py`.

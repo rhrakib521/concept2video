@@ -47,7 +47,7 @@ Never invent features, numbers, logos or testimonials. Mark placeholders.
 - The promise uses `k.logo`. The CTA uses `k.cta`.
 
 ## 5. Voice
-- Google Chirp 3 HD Charon (`chirp:Charon`, the house English voice). ElevenLabs Brian only when Rakib names it. Fallback: Kokoro `am_michael` at 1.2.
+- Google Chirp 3 HD Sadaltager (`chirp:Sadaltager`, the house English voice). ElevenLabs Brian only when Rakib names it. Fallback: Kokoro `am_michael` at 1.2.
 - Whisper base.en on every line. Put brand pronunciations in `config.json` `brands`.
 
 ## 6. Pipeline

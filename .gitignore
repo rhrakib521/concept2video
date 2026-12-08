@@ -16,3 +16,4 @@ node_modules/
 *.pt
 *.safetensors
 *.ckpt
+__pycache__/

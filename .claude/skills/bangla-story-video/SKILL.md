@@ -12,7 +12,7 @@ description: Make Rakib's Bangla animated storytelling videos (বাংলা �
 ## Voice routing: exact rules (a past mistake; never repeat)
 **What goes where**
 - **Bangla (`"lang": "bn"`) → IndicF5**, `config.json` `bn_voice` = `indicf5:bn_male_ref` (Rakib's own recording). Never ElevenLabs, Kokoro or any clone, unless Rakib asks for that in the same message.
-- **English → Google Chirp 3 HD Charon**, `config.json` `voice` = `chirp:Charon` (free up to 1 million characters a month; Rakib switched from ElevenLabs Brian on 2026-12-08 because the credits ran out). ElevenLabs Brian (`eleven:nPczCjzI2devNBz1zQrb`) only when Rakib names it for that video. The English clones (ZipVoice, Chatterbox, CosyVoice2) were rejected: do not offer or use them.
+- **English → Google Chirp 3 HD Sadaltager**, `config.json` `voice` = `chirp:Sadaltager` (free up to 1 million characters a month; Rakib switched from ElevenLabs Brian on 2026-12-08 because the credits ran out). ElevenLabs Brian (`eleven:nPczCjzI2devNBz1zQrb`) only when Rakib names it for that video. The English clones (ZipVoice, Chatterbox, CosyVoice2) were rejected: do not offer or use them.
 - `voice` is the English house voice and `bn_voice` is the Bangla one. Do not put `"voice"` in a Bangla `script.json`.
 
 **How the engine decides** (`c2v.load()` + `voices.backend()`): `load()` copies the global `voice` into scripts but skips it for `lang: bn`; `backend()` sends Bangla to `bn_voice` unless the script itself sets `"voice": "eleven:…"`.

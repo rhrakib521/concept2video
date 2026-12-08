@@ -12,7 +12,7 @@ description: "Make Rakib's English animated storytelling videos for a profession
 ## Voice routing: exact rules (a past mistake; never repeat)
 **What goes where**
 - **Bangla (`"lang": "bn"`) → IndicF5**, `config.json` `bn_voice` = `indicf5:bn_male_ref` (Rakib's own recording). Never ElevenLabs, Kokoro or any clone, unless Rakib asks for that in the same message.
-- **English → Google Chirp 3 HD Charon**, `config.json` `voice` = `chirp:Charon` (free up to 1 million characters a month; Rakib switched from ElevenLabs Brian on 2026-12-08 because the credits ran out). ElevenLabs Brian (`eleven:nPczCjzI2devNBz1zQrb`) only when Rakib names it for that video. The English clones (ZipVoice, Chatterbox, CosyVoice2) were rejected: do not offer or use them.
+- **English → Google Chirp 3 HD Sadaltager**, `config.json` `voice` = `chirp:Sadaltager` (free up to 1 million characters a month; Rakib switched from ElevenLabs Brian on 2026-12-08 because the credits ran out). ElevenLabs Brian (`eleven:nPczCjzI2devNBz1zQrb`) only when Rakib names it for that video. The English clones (ZipVoice, Chatterbox, CosyVoice2) were rejected: do not offer or use them.
 - `voice` is the English house voice and `bn_voice` is the Bangla one. Do not put `"voice"` in a Bangla `script.json`.
 
 **How the engine decides** (`c2v.load()` + `voices.backend()`): `load()` copies the global `voice` into scripts but skips it for `lang: bn`; `backend()` sends Bangla to `bn_voice` unless the script itself sets `"voice": "eleven:…"`.
@@ -65,7 +65,7 @@ Narrate in your own words, at 150–170 wpm. Show Rakib the script before render
 - Use `"style": "3d"` on a scene for charts, globes and maps (`k.bars`, `k.stat`, `k.globe`). Put a source sticker on every number.
 
 ## 5. Voice
-- Google Chirp 3 HD Charon (`chirp:Charon`, Rakib's pick, 2026-12-08) at `chirp_speed` 1.0. Per-line `"tone"`: question, excited, serious or worried (config `chirp_tones` sets speed and ending; Chirp has no emotion control). ElevenLabs Brian only when Rakib names it. Offline fallback: Kokoro `am_michael` at 1.2.
+- Google Chirp 3 HD Sadaltager (`chirp:Sadaltager`, Rakib's pick, 2026-12-08: "composed") at `chirp_speed` 1.1. Second choice: Rasalgethi (`chirp:Rasalgethi`). Per-line `"tone"`: question, excited, serious or worried (config `chirp_tones` sets speed and ending; Chirp has no emotion control). ElevenLabs Brian only when Rakib names it. Offline fallback: Kokoro `am_michael` at 1.2.
 - Whisper base.en on every line. Fix names with `say` or `brands`, and spell out acronyms in `say`.
 
 ## 6. Pipeline

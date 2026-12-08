@@ -6,7 +6,7 @@ You are in a fresh cloud container. Everything heavy happens HERE; Rakib's own c
 
 ## Rakib's rules for every video (his list, 2026-12-07; these override any habit)
 **Voices**
-- Bangla = IndicF5 with his own voice clip (`bn_voice` = `indicf5:bn_male_ref`, clip at `voices/bn_male_ref/` in his local folder). English = Google Chirp 3 HD Charon (`chirp:Charon` in `config.json`; free for the first 1 million characters a month, about 300 videos; his switch on 2026-12-08, because ElevenLabs' 10,000 credits ran out after about 3 videos). Use ElevenLabs Brian only when he names it for that video. Never swap Bangla and English voices, and never use ZipVoice, Chatterbox or CosyVoice2.
+- Bangla = IndicF5 with his own voice clip (`bn_voice` = `indicf5:bn_male_ref`, clip at `voices/bn_male_ref/` in his local folder). English = Google Chirp 3 HD Sadaltager at 1.1× speed (`chirp:Sadaltager`, `chirp_speed` 1.1 in `config.json`; second choice Rasalgethi, `chirp:Rasalgethi`; free for the first 1 million characters a month, about 300 videos; his switch on 2026-12-08, because ElevenLabs' 10,000 credits ran out after about 3 videos). Use ElevenLabs Brian only when he names it for that video. Never swap Bangla and English voices, and never use ZipVoice, Chatterbox or CosyVoice2.
 - Before any `tts`: `python3 engine/c2v.py voice-route projects/<p>` must show IndicF5 for Bangla and Chirp for English (for English it also checks the Chirp sign-in and prints `STOP` if it fails). Check that the first `tts` log line names the right voice. A Bangla `tts` that finishes in seconds is wrong: stop it.
 
 **Bangla videos**
