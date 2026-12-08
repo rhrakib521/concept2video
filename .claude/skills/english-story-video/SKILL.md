@@ -65,7 +65,7 @@ Narrate in your own words, at 150–170 wpm. Show Rakib the script before render
 - Use `"style": "3d"` on a scene for charts, globes and maps (`k.bars`, `k.stat`, `k.globe`). Put a source sticker on every number.
 
 ## 5. Voice
-- Google Chirp 3 HD Sadaltager (`chirp:Sadaltager`, Rakib's pick, 2026-12-08: "composed") at `chirp_speed` 1.1. Second choice: Rasalgethi (`chirp:Rasalgethi`). Per-line `"tone"`: question, excited, serious or worried (config `chirp_tones` sets speed and ending; Chirp has no emotion control). ElevenLabs Brian only when Rakib names it. Offline fallback: Kokoro `am_michael` at 1.2.
+- Google Chirp 3 HD Sadaltager (`chirp:Sadaltager`, Rakib's pick, 2026-12-08: "composed") at `chirp_speed` 1.0 (normal speed; he tried 1.1 and went back to 1.0). Second choice: Rasalgethi (`chirp:Rasalgethi`). Per-line `"tone"`: question, excited, serious or worried (config `chirp_tones` sets speed and ending; Chirp has no emotion control). ElevenLabs Brian only when Rakib names it. Offline fallback: Kokoro `am_michael` at 1.2.
 - Whisper base.en on every line. Fix names with `say` or `brands`, and spell out acronyms in `say`.
 
 ## 6. Pipeline

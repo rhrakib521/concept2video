@@ -41,7 +41,7 @@ Reference styles to emulate (structure, not looks): Wendover Productions and Pol
 
 ## Production (engine: concept2video)
 - **Script:** start from `templates/english-story/script.json`, with `"style": "toon"`.
-- **Voice:** Google Chirp 3 HD **Sadaltager** (`"voice": "chirp:Sadaltager"`, the `config.json` default, at `chirp_speed` 1.1; second choice Rasalgethi) since 2026-12-08: free for the first 1 million characters a month. Rakib dropped ElevenLabs Brian (`eleven:nPczCjzI2devNBz1zQrb`) because 10,000 credits lasted only about 3 videos; use Brian only when he names it. The offline fallback is Kokoro `am_michael` at `voice_speed` 1.2.
+- **Voice:** Google Chirp 3 HD **Sadaltager** (`"voice": "chirp:Sadaltager"`, the `config.json` default, at `chirp_speed` 1.0; second choice Rasalgethi) since 2026-12-08: free for the first 1 million characters a month. Rakib dropped ElevenLabs Brian (`eleven:nPczCjzI2devNBz1zQrb`) because 10,000 credits lasted only about 3 videos; use Brian only when he names it. The offline fallback is Kokoro `am_michael` at `voice_speed` 1.2.
   - Check every line with Whisper base.en.
   - Fix misheard names with `say` overrides or `brands` (Periscale → "Perry-scale").
   - Spell out acronyms in `say` ("A I") and keep `text` clean ("AI").

@@ -43,7 +43,7 @@ A new session should restore this bundle, read this file, `README.md` and `forma
 
 ## English voice: Google Chirp 3 HD (2026-12-08)
 - **Why:** ElevenLabs' 10,000 credits lasted about 3 videos. Chirp 3 HD is free for the first 1 million characters a month (a 3-minute narration is about 3,000 characters), then US$30 per million (Google pricing page, checked 2026-12-08).
-- **Setting:** `config.json` `voice` = `chirp:Sadaltager`, `chirp_lang` en-US, `chirp_speed` 1.1, `chirp_tones` (excited ×1.06 and "!", question "?", serious ×0.95, worried ×0.93). Rakib heard 8 male samples of the Periscale lines (Charon, Orus, Algenib, Iapetus, Alnilam, Sadaltager, Fenrir, Rasalgethi; 171–198 wpm in-line at speed 1.0, about 3 s per 3 lines), first took Charon, then compared Charon vs Rasalgethi and Rasalgethi vs Sadaltager side by side (7 lines incl. question, excited, serious and MITA). **Final: Sadaltager ("composed") at 1.1× speed; Rasalgethi is the second choice** (`chirp:Rasalgethi`).
+- **Setting:** `config.json` `voice` = `chirp:Sadaltager`, `chirp_lang` en-US, `chirp_speed` 1.0, `chirp_tones` (excited ×1.06 and "!", question "?", serious ×0.95, worried ×0.93). Rakib heard 8 male samples of the Periscale lines (Charon, Orus, Algenib, Iapetus, Alnilam, Sadaltager, Fenrir, Rasalgethi; 171–198 wpm in-line at speed 1.0, about 3 s per 3 lines), first took Charon, then compared Charon vs Rasalgethi and Rasalgethi vs Sadaltager side by side (7 lines incl. question, excited, serious and MITA). **Final: Sadaltager ("composed") at normal speed 1.0 (he tried 1.1× and went back to 1.0); Rasalgethi is the second choice** (`chirp:Rasalgethi`).
 - **Engine:** `voices.Chirp` posts to `https://texttospeech.googleapis.com/v1/text:synthesize` (LINEAR16, 24 kHz) with plain urllib; no Google package is needed. Chirp has no emotion control (only speed, pauses and pronunciation), so tone comes from the voice choice plus `chirp_tones`.
 - **Sign-in, first match wins:** `GOOGLE_TTS_API_KEY` (environment or `.env`) → `GOOGLE_APPLICATION_CREDENTIALS` service-account JSON (his PC: `C:\Users\admin\tts-key.json`, project `robust-flow-517106-a1`; RS256 is signed in plain Python, nothing installed) → nothing, so in a cloud session the network secret on `texttospeech.googleapis.com` adds `X-Goog-Api-Key`.
 - **Guard:** `c2v.py voice-route <p>` lists voices (free) and prints `STOP` if Chirp is not signed in. Bangla routing is unchanged (IndicF5).
@@ -104,7 +104,7 @@ Everything here was tested with real renders (stills checked, loudness measured)
 - **Setup on a fresh machine:** `engine/setup_tools.sh` (Playwright, fonts, OpenCV < 5, npm vendor) and `engine/setup_indicf5.sh` (torch venv: IndicF5 voice and faster-whisper). Cloud Chromium: `CHROME_PATH=/opt/pw-browsers/chromium`.
 - **Voice decisions stand:**
   - Bangla: IndicF5 cloned from Rakib's recording.
-  - English: Google Chirp 3 HD Sadaltager at 1.1× (`chirp:Sadaltager`; second choice Rasalgethi) since 2026-12-08 (see "English voice: Google Chirp 3 HD"). ElevenLabs Brian only when Rakib names it. Offline fallback: Kokoro `am_michael`.
+  - English: Google Chirp 3 HD Sadaltager at 1.0× (`chirp:Sadaltager`; second choice Rasalgethi) since 2026-12-08 (see "English voice: Google Chirp 3 HD"). ElevenLabs Brian only when Rakib names it. Offline fallback: Kokoro `am_michael`.
 - **Pending from Rakib:**
   - real talking-head footage, to run format 5 on a real face
   - a licensed music track for format 4
