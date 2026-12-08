@@ -442,33 +442,51 @@ def chirp_check(lang="en-US"):
     except BaseException as e: print("Chirp not reachable:", e); return False
 
 
-class Chirp:
-    supports_tone = True   # c2v prefixes "[excited]" etc.; _prep() strips it and applies config "chirp_tones" (speed, ending)
+_PAUSE_TAG = re.compile(r"\[pause(?: (short|long))?\]")                  # Chirp markup pause tags, usable inside a line's "say"
+_BREAK = {"short": "300ms", None: "600ms", "long": "1200ms"}           # the same pauses as SSML <break> (used when a tone sets pitch/volume)
 
-    def __init__(self, voice, lang="en", speed=None):
+
+class Chirp:
+    """Chirp has no emotion switch. A tone (config "chirp_tones") shapes delivery with speed, the ending mark, and SSML pitch/volume:
+    {"excited": {"speed": 1.1, "end": "!", "pitch": "+2st", "volume": "+2dB"}}. Measured 2026-12-08: pitch, volume, rate and <break> all work."""
+    supports_tone = True   # c2v prefixes "[excited]" etc.; _prep() strips it and applies the tone
+
+    def __init__(self, voice, lang="en", speed=None, tones=None):
         d = defaults()
         loc = f"{lang[:2].lower()}-{lang[3:].upper()}" if "-" in lang else d.get("chirp_lang", "en-US")
         self.name = voice if "Chirp3-HD" in voice else f"{loc}-Chirp3-HD-{voice}"
         self.lang = "-".join(self.name.split("-")[:2])
         self.speed = float(speed if speed is not None else d.get("chirp_speed", 1.0))
+        self.tones = {**(d.get("chirp_tones") or {}), **(tones or {})}   # a script's own "chirp_tones" override the house ones, tone by tone
         self.key = f"chirp|{self.name}|{self.speed}"
 
     def _prep(self, spoken):
-        """'[question]Ready.' -> ('Ready?', speaking rate). Tones: config "chirp_tones" {tone: {"speed": multiplier, "end": "!"|"?"|"."}}."""
+        """'[question]Ready.' -> ('Ready?', speaking rate, {"pitch": .., "volume": ..}). Tone table: config "chirp_tones"."""
         m = re.match(r"^\[(\w+)\]", spoken)
         tone, text = (m.group(1), spoken[m.end():]) if m else (None, spoken)
-        t = (defaults().get("chirp_tones") or {}).get(tone, {}) if tone else {}
+        t = self.tones.get(tone, {}) if tone else {}
         if t.get("end"): text = re.sub(r"[.!?]+\s*$", "", text.rstrip()) + t["end"]
-        return text.strip(), round(min(2.0, max(0.25, self.speed * float(t.get("speed", 1.0)))), 3)
+        pro = {k: str(t[k]) for k in ("pitch", "volume") if t.get(k)}
+        return text.strip(), round(min(2.0, max(0.25, self.speed * float(t.get("speed", 1.0)))), 3), pro
+
+    @staticmethod
+    def _input(text, pro):
+        """Plain text; "markup" when the line has [pause] tags; SSML when the tone sets pitch or volume (pause tags become <break>)."""
+        if pro:
+            import html
+            x = _PAUSE_TAG.sub(lambda m: f'<break time="{_BREAK[m.group(1)]}"/>', html.escape(text, quote=False))
+            return {"ssml": "<speak><prosody " + " ".join(f'{k}="{html.escape(v)}"' for k, v in pro.items()) + f">{x}</prosody></speak>"}
+        return {"markup": text} if _PAUSE_TAG.search(text) else {"text": text}
 
     def cache_text(self, spoken):
         """What is really sent (tone applied): c2v keys its cache on this, so editing chirp_tones re-voices only the lines it changes."""
-        text, rate = self._prep(spoken); return f"{text}|{rate}"
+        text, rate, pro = self._prep(spoken)
+        return f"{text}|{rate}" + (f"|{json.dumps(pro, sort_keys=True)}" if pro else "")
 
     def say(self, text):
         import base64, io
-        text, rate = self._prep(text)
-        body = {"input": {"text": text}, "voice": {"languageCode": self.lang, "name": self.name},
+        text, rate, pro = self._prep(text)
+        body = {"input": self._input(text, pro), "voice": {"languageCode": self.lang, "name": self.name},
                 "audioConfig": {"audioEncoding": "LINEAR16", "sampleRateHertz": SR, "speakingRate": rate}}
         a, sr = sf.read(io.BytesIO(base64.b64decode(_gtts("POST", "/v1/text:synthesize", body)["audioContent"])), dtype="float32")
         if a.ndim > 1: a = a.mean(axis=1)
@@ -677,7 +695,7 @@ def backend(cfg):
         if not el.get("voice_id"): raise SystemExit(f"no ElevenLabs voice for '{name}' yet: run c2v.py voice-eleven {name}")
         return ElevenLabs(el["voice_id"], lang, cfg.get("eleven_model") or el.get("model"), el.get("settings"))
     if v.startswith("eleven:"): return ElevenLabs(v.split(":", 1)[1], lang, cfg.get("eleven_model"))
-    if v.startswith("chirp:"): return Chirp(v.split(":", 1)[1], lang, cfg.get("chirp_speed"))   # English house voice (Google Chirp 3 HD)
+    if v.startswith("chirp:"): return Chirp(v.split(":", 1)[1], lang, cfg.get("chirp_speed"), cfg.get("chirp_tones"))   # English house voice (Google Chirp 3 HD)
     if lang.startswith("bn"):
         if not v.startswith("clone:"): raise SystemExit('Bangla narration needs a cloned voice: set "voice": "clone:<name>"')
         return BanglaClone(v.split(":", 1)[1], cfg.get("speed"))
