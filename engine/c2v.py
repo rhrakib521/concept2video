@@ -92,9 +92,15 @@ def detect_beats(path, sr=22050):
 def caption_chunks(text, t0, t1, max_words=7):
     words = text.split()
     if not words: return []
-    n = max(1, round(len(words) / max_words + 0.49))
-    per = len(words) / n
-    groups = [words[round(i * per):round((i + 1) * per)] for i in range(n)]
+    # break at a sentence end or comma where possible: "কোনো শব্দ হয় | না।" shows the opposite meaning for a moment (2026-12-25)
+    def after(w): return 0 if w[-1] in "।?!." else 1 if w[-1] in ",;:—" else 8
+    best = [(0, 0)] + [(1e9, 0)] * len(words)      # best[j] = (cost, start of the last group) for the first j words
+    for j in range(1, len(words) + 1):
+        for i in range(max(0, j - max_words - 1), j):
+            c = best[i][0] + 0.5 * (j - i - max_words + 2) ** 2 + (after(words[j - 1]) if j < len(words) else 0)
+            if c < best[j][0]: best[j] = (c, i)
+    groups, j = [], len(words)
+    while j: i = best[j][1]; groups.insert(0, words[i:j]); j = i
     weights = [sum(len(w) + 1 for w in g) for g in groups]; tot = sum(weights)
     out, t = [], t0
     for g, w in zip(groups, weights):
@@ -202,8 +208,8 @@ def cmd_bn_qa(proj, rounds=None):
         if not todo: print("bn-qa: every checked line passes"); break
         print(f"bn-qa round {rnd}/{rounds}: checking {len(todo)} lines")
         ip, op = os.path.join(qd, "in.json"), os.path.join(qd, "out.json"); json.dump(todo, open(ip, "w"), ensure_ascii=False)
-        py = voices.defaults().get("indicf5_python") or os.path.expanduser("~/indicf5-venv/bin/python")
-        r = sp.run([py, "-W", "ignore", os.path.join(os.path.dirname(os.path.abspath(__file__)), "bn_qa.py"), ip, op], stdout=sp.PIPE, stderr=sp.DEVNULL, text=True)
+        py = voices.indicf5_python()
+        r = sp.run([py, "-W", "ignore", os.path.join(os.path.dirname(os.path.abspath(__file__)), "bn_qa.py"), ip, op], stdout=sp.PIPE, stderr=sp.DEVNULL, text=True, env=voices.indicf5_env())
         print("\n".join(l for l in r.stdout.splitlines() if l.startswith(("PASS", "FAIL"))))
         res = json.load(open(op)); fails = []
         for v in todo:

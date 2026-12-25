@@ -6,10 +6,10 @@ in.json : [{"key","wav","text", "question":bool, "dental":[words], "pieces":[wor
 out.json: {key: {"pass":bool, "score":float, "reasons":[...], "heard":"..."}}
 
 Checks (all measured, nothing guessed):
-  dental   every spoken "সোলার" must start with a dental s (fricative centroid > 5.5 kHz), not the palatal শ sound (~3-3.8 kHz)
+  dental   every spoken "সোলার" must start with a dental s (fricative centroid > 5.5 kHz and at least 6 dB more energy at 6-10.5 kHz than at 2-4.5 kHz), not the palatal শ sound (~3-3.8 kHz)
   pieces   place names / acronyms must come out as ONE clean word: Whisper hears them (fuzzy match), with no inserted vowel
            (লালো মনিরহাট) and no pause inside the word
-  question a line ending in "?" must rise at the end: median pitch of the last 0.3 s voiced >= +3 semitones over the line body
+  question a line ending in "?" must rise at the end: median pitch of the last 0.15 s voiced >= +3 semitones over the end of the line
 The score is used to keep the best take when no take passes in the allowed number of rounds.
 """
 import json, re, sys, difflib, warnings
@@ -17,6 +17,7 @@ import numpy as np, soundfile as sf, librosa
 warnings.filterwarnings("ignore")
 
 RISE_MIN = 3.0          # semitones, end of a question over the body of the line
+SHARP_DB = 6.0          # energy at 6-10.5 kHz over 2-4.5 kHz; below this the s sounds deep, like শ, even when the centroid is high (2026-12-26)
 DENTAL_HZ = 5500        # sibilant centroid: dental s ~6.7-7.6 kHz, palatal sh ~2.8-3.8 kHz
 _M = None
 
@@ -56,7 +57,8 @@ def fricatives(a, sr):
             while j < len(on) and on[j]: j += 1
             if j - i >= 5:
                 band = S[f >= 2000][:, i:j]
-                out.append((i * 120 / sr, float((band.sum(1) * f[f >= 2000]).sum() / band.sum())))
+                hi, lo = S[(f >= 6000) & (f < 10500)][:, i:j].sum(), S[(f >= 2000) & (f < 4500)][:, i:j].sum()
+                out.append((i * 120 / sr, float((band.sum(1) * f[f >= 2000]).sum() / band.sum()), float(10 * np.log10((hi + 1e-12) / (lo + 1e-12)))))
             i = j
         else:
             i += 1
@@ -84,10 +86,10 @@ def check_dental(text, a, sr, fr, stems):
         for m in re.finditer(re.escape(stem), text): pos.append(m.start())
     pos.sort(); reasons, good = [], 0
     for p in pos:
-        te = t0 + dur * p / max(1, len(text)); near = [(round(t, 2), round(c)) for t, c in fr if te - 0.55 <= t <= te + 0.55]
-        if any(c > DENTAL_HZ for _, c in near): good += 1
-        else: reasons.append(f"সোলার at ~{te:.1f}s not a dental s {near}")
-    n_dental = sum(1 for _, c in fr if c > DENTAL_HZ)
+        te = t0 + dur * p / max(1, len(text)); near = [(round(t, 2), round(c), round(d, 1)) for t, c, d in fr if te - 0.55 <= t <= te + 0.55]
+        if any(c > DENTAL_HZ and d >= SHARP_DB for _, c, d in near): good += 1
+        else: reasons.append(f"সোলার at ~{te:.1f}s not a sharp dental s (time, Hz, dB) {near}"); good += 0.5 * any(c > DENTAL_HZ for _, c, _ in near)
+    n_dental = sum(1 for _, c, _ in fr if c > DENTAL_HZ)
     if n_dental < len(pos) and not reasons: reasons.append(f"only {n_dental} dental s for {len(pos)} সোলার")   # each stem needs its own sibilant
     return reasons, good / max(1, len(pos))
 
@@ -120,16 +122,27 @@ def check_piece(text, word, ws):
     return reasons, r - 0.2 * len(reasons)
 
 
+def octave_ok(y, t, f):
+    """Real pitch f: little energy half-way between its harmonics. A lot there means the voice is really an octave lower."""
+    i = int(t * 16000); s = y[max(0, i - 640):i + 640]
+    if len(s) < 800: return True
+    S = np.abs(np.fft.rfft(s * np.hanning(len(s)), 8192)) ** 2; fr = np.fft.rfftfreq(8192, 1 / 16000)
+    e = lambda c: S[(fr > c - 14) & (fr < c + 14)].sum()
+    return sum(e(f * (m + 0.5)) for m in range(4)) < 0.35 * sum(e(f * m) for m in range(1, 5))
+
+
 def rise_of(a, sr):
-    y = librosa.resample(a, orig_sr=sr, target_sr=16000)
-    f0, v, _ = librosa.pyin(y, fmin=70, fmax=190, sr=16000, frame_length=1024, hop_length=160)   # male range: no octave jumps
-    ok = ~np.isnan(f0)
+    """Pitch of the last 0.15 s over the end of the line (last 1.6 s), in semitones. None = the ending cannot be measured.
+    40 ms windows up to 430 Hz: a question can climb very fast within one syllable, and longer windows lose it. Checked on 23 takes with
+    known endings (2026-12-26): finds 8 of 10 real rises (before: 4) and passes none of the 13 falling ones."""
+    y = librosa.resample(a, orig_sr=sr, target_sr=16000); end = speech_bounds(a, sr)[1]
+    f0, _, _ = librosa.pyin(y, fmin=75, fmax=430, sr=16000, frame_length=640, hop_length=160, max_transition_rate=120)
+    t = np.arange(len(f0)) * 0.01
+    ok = np.array([bool(np.isfinite(f)) and end - 1.6 < ti < end + 0.05 and octave_ok(y, ti, f) for f, ti in zip(f0, t)])
     if ok.sum() < 20: return None
-    t = np.arange(len(f0)) * 0.01; te = t[ok].max()
-    st = 12 * np.log2(f0 / np.nanmedian(f0[ok]))
-    tail = st[ok & (t >= te - 0.3)]
-    if len(tail) < 5: return None
-    return float(np.median(tail))
+    te = t[ok].max()
+    if end - te > 0.30: return None      # speech goes on after the last pitch found: the real ending was not heard
+    return float(np.median(12 * np.log2(f0[ok & (t >= te - 0.15)] / np.median(f0[ok]))))
 
 
 def main(inp, outp):

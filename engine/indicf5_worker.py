@@ -7,6 +7,15 @@ import numpy as np, soundfile as sf
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 R = "ai4bharat/IndicF5"
 
+def _windows_audio():
+    """Windows: torchaudio's loader needs FFmpeg DLLs that are not there, so read wavs with soundfile instead."""
+    import torch, torchaudio
+    def load_wav(path, *a, **k):
+        x, sr = sf.read(path, dtype="float32", always_2d=True); return torch.from_numpy(x.T.copy()), sr
+    torchaudio.load = load_wav
+    torch.set_num_threads(os.cpu_count() or 4); torch.set_flush_denormal(True)   # speed only: about 7-8 s -> 4.2 s per model pass on a 4-core laptop (2026-12-25)
+if os.name == "nt": _windows_audio()
+
 def load(speed=1.0, nfe=32, cfg_strength=2.0):
     import torch
     from transformers import AutoConfig
@@ -19,7 +28,7 @@ def load(speed=1.0, nfe=32, cfg_strength=2.0):
     m = cls(cfg)
     mod = sys.modules[cls.__module__]; orig = mod.infer_process
     mod.infer_process = lambda *a, **k: orig(*a, **{**k, "nfe_step": nfe, "cfg_strength": cfg_strength})   # more steps / higher cfg = follows the text more closely
-    miss = m.load_state_dict(load_file(hf_hub_download(R, "model.safetensors")), strict=False)
+    miss = m.load_state_dict(load_file(hf_hub_download(R, "model.safetensors")), strict=False, assign=True)   # assign: use the weights straight from the file, no second copy in RAM (same numbers)
     print("loaded; missing", len(miss.missing_keys), "unexpected", len(miss.unexpected_keys), flush=True)
     return m.eval()
 

@@ -25,6 +25,18 @@ def defaults():
     return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
 
 
+def indicf5_python():
+    """Python that has torch + IndicF5: the configured venv (cloud container), else the one inside this folder (his PC)."""
+    p = defaults().get("indicf5_python") or os.path.expanduser("~/indicf5-venv/bin/python")
+    here = os.path.join(ROOT, "vendor", "indicf5-venv", "Scripts", "python.exe")
+    return here if not os.path.exists(p) and os.path.exists(here) else p
+
+
+def indicf5_env():
+    """Windows only: Bangla text goes through the pipe as UTF-8, and the model stays in models/hf on his D drive."""
+    return {**os.environ, "PYTHONUTF8": "1", "HF_HUB_CACHE": os.path.join(M, "hf"), "HF_HUB_DISABLE_SYMLINKS_WARNING": "1"} if os.name == "nt" else None
+
+
 # ------------------------------------------------------------------ speech recognition
 _asr = {}
 def transcribe(audio, sr=SR, model="base.en"):
@@ -556,7 +568,7 @@ class IndicF5:
         d = os.path.join(VOICES, ref); self.wav, self.txt = os.path.join(d, "ref.wav"), os.path.join(d, "ref.txt")
         for f in (self.wav, self.txt):
             if not os.path.exists(f): raise SystemExit(f"IndicF5 reference missing: {f}. Voice clips are NOT in git: fetch them from Rakib's computer first (his local folder D:/E DRIVE/AI Video Editing/concept2video/voices/<name>/; START.md step 4: list_computer_folders, request_computer_folder, copy ref.wav + ref.txt). Do not use another voice.")
-        self.py = defaults().get("indicf5_python") or os.path.expanduser("~/indicf5-venv/bin/python")
+        self.py = indicf5_python()
         sig = hashlib.sha1(open(self.wav, "rb").read() + open(self.txt, "rb").read()).hexdigest()[:10]   # reference only; per-line text (incl. bn_say/bn_lo_forms/tone) goes into cache_text()
         self.key = f"indicf5|{ref}|{sig}|{speed}|g2p-" + hashlib.sha1(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bn_g2p.py"), "rb").read()).hexdigest()[:10]
 
@@ -564,7 +576,7 @@ class IndicF5:
         if IndicF5._proc is None or IndicF5._proc.poll() is not None:
             w = os.path.join(os.path.dirname(os.path.abspath(__file__)), "indicf5_worker.py")
             IndicF5._proc = subprocess.Popen([self.py, w, "--serve", "--ref", self.wav, "--ref-text", self.txt, "--speed", str(self.speed), "--nfe", str(defaults().get("indicf5_nfe", 32)), "--cfg", str(defaults().get("indicf5_cfg", 2.0))],
-                                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
+                                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1, env=indicf5_env())
         return IndicF5._proc
 
     def _prep(self, text):
@@ -608,12 +620,19 @@ class IndicF5:
 
     def _tone(self, text):
         """'[excited]…।' -> ('…!', speed). Tone table in config "indicf5_tones": {tone: {"speed": multiplier, "end": "!"|"?"|"."}}.
-        When the tone has its own recorded reference clip, the clip carries the tempo, so the speed multiplier is not applied."""
+        When the tone has its own recorded reference clip, the clip carries the mood; its speed is set so that every clip speaks at the same pace as the calm one."""
         tone, text = self._parse(text)
         t = (defaults().get("indicf5_tones") or {}).get(tone, {}) if tone else {}
         if t.get("end"): text = re.sub(r"[।.!?]+\s*$", "", text.rstrip()) + t["end"]
-        has_ref = self._ref_for(tone)[2] is not None
-        return text, self.speed * (1.0 if has_ref else float(t.get("speed", 1.0)))
+        rw, rt, rid = self._ref_for(tone)
+        if rid: return text, round(self.speed * self._pace(self.wav, open(self.txt, encoding="utf-8").read().strip()) / self._pace(rw, rt), 3)   # keep the house pace: he speaks faster in some clips than in the calm one
+        return text, self.speed * float(t.get("speed", 1.0))
+
+    @staticmethod
+    def _pace(wav, txt):
+        """Text bytes per second of a reference clip (IndicF5 sizes a new line from exactly this ratio)."""
+        import soundfile as sf
+        return len(txt.encode("utf-8")) / sf.info(wav).duration
 
     def say(self, text):
         tone, _ = self._parse(text); text, speed = self._tone(text)
